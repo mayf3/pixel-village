@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>像素客栈村 Studio · Pixel Village 游戏编辑器工作台</title>
+  <title>像素客栈村 Studio · Pixel Village 多人共建工作台</title>
   <style>
     :root {
       --bg: #141018;
@@ -31,7 +31,6 @@
       user-select: none;
     }
 
-    /* Top Editor Bar */
     header {
       height: 52px;
       background: var(--panel);
@@ -39,11 +38,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
-      gap: 10px;
+      padding: 0 12px;
+      gap: 8px;
       flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-badge {
       background: linear-gradient(135deg, #d95d39, #f3bd68);
       color: #1c1215;
@@ -52,7 +51,7 @@
       padding: 3px 7px;
       border-radius: 5px;
     }
-    .brand h1 { font-size: 14px; font-weight: 700; }
+    .brand h1 { font-size: 14px; font-weight: 700; white-space: nowrap; }
     .mode-switch {
       display: inline-flex;
       background: #141018;
@@ -60,12 +59,13 @@
       border-radius: 8px;
       padding: 2px;
       gap: 2px;
+      flex-shrink: 0;
     }
     .mode-switch button {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -82,12 +82,12 @@
       box-shadow: inset 0 0 0 1px var(--blue);
     }
 
-    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       font-size: 12px;
       cursor: pointer;
@@ -95,6 +95,8 @@
       align-items: center;
       gap: 4px;
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .pill:hover { border-color: var(--accent); background: var(--panel-hover); }
     .pill.active { background: #473222; border-color: var(--accent); color: #ffe3b0; }
@@ -102,21 +104,25 @@
       background: linear-gradient(135deg, #c95738, #e07b42);
       border-color: var(--accent);
       color: #fff8ee;
-      font-weight: 600;
+      font-weight: 700;
     }
+    .pill.primary:hover { filter: brightness(1.08); }
 
-    /* 3-Column Game Editor Workbench */
-    .workbench {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-    }
+    .workbench { flex: 1; display: flex; min-height: 0; }
 
-    /* Left Dock: Asset Repositories */
     .left-dock {
-      width: 244px;
+      width: 248px;
       background: var(--panel);
       border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .right-dock {
+      width: 266px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -134,7 +140,7 @@
       border: none;
       color: var(--muted);
       padding: 10px 4px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       border-bottom: 2px solid transparent;
@@ -158,6 +164,7 @@
       justify-content: space-between;
       font-size: 11px;
       color: var(--muted);
+      gap: 6px;
     }
     .btn-mini {
       background: #2b2135;
@@ -169,11 +176,23 @@
       cursor: pointer;
     }
     .btn-mini:hover { border-color: var(--accent); background: #382a45; }
-    .repo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .btn-forge {
+      width: 100%;
+      background: linear-gradient(135deg, #5d3629, #8d4b2d);
+      border: 1px solid var(--accent);
+      color: #fff2d8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
+    .btn-forge:hover { filter: brightness(1.1); }
+    .repo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .asset-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -182,11 +201,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 5px;
     }
     .asset-card:hover { border-color: #6b5382; }
-    .asset-card.active-bg { border-color: var(--accent); background: #35283f; }
     .asset-thumb {
       width: 100%;
       height: 76px;
@@ -197,18 +214,8 @@
       justify-content: center;
       overflow: hidden;
     }
-    .asset-thumb img {
-      max-width: 92%;
-      max-height: 92%;
-      image-rendering: pixelated;
-    }
-    .asset-thumb.cover img {
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      max-height: none;
-      object-fit: cover;
-    }
+    .asset-thumb img { max-width: 92%; max-height: 92%; image-rendering: pixelated; }
+    .asset-thumb.cover img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
     .asset-title { font-size: 12px; font-weight: 600; text-align: center; }
     .asset-sub { font-size: 10px; color: var(--muted); text-align: center; }
     .bg-card {
@@ -223,7 +230,7 @@
     }
     .bg-card:hover { border-color: #6b5382; }
     .bg-card.active { border-color: var(--accent); background: #35283f; }
-    .bg-card .asset-thumb { height: 104px; }
+    .bg-card .asset-thumb { height: 86px; }
     .btn-block {
       width: 100%;
       background: #1c1623;
@@ -276,8 +283,13 @@
       font-size: 11px;
       color: var(--text);
       pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .hud-chip strong { color: var(--accent); }
+    .hud-chip.clickable { cursor: pointer; }
+    .hud-chip.clickable:hover { border-color: var(--accent); }
     .edit-banner {
       display: none;
       background: rgba(27, 52, 68, 0.92);
@@ -304,16 +316,36 @@
       pointer-events: none;
     }
 
-    /* Right Dock: Inspector / Residents / Logs */
-    .right-dock {
-      width: 256px;
-      background: var(--panel);
-      border-left: 1px solid var(--border);
+    /* Interactive Minimap */
+    .minimap-wrap {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(20, 16, 24, 0.9);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
-      min-height: 0;
-      flex-shrink: 0;
+      gap: 3px;
+      z-index: 10;
     }
+    .minimap-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--accent);
+      padding: 0 2px;
+    }
+    #minimapCanvas {
+      display: block;
+      border-radius: 4px;
+      cursor: pointer;
+      image-rendering: pixelated;
+    }
+
+    /* Right Dock Elements */
     .inspector-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -321,7 +353,7 @@
       padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
     .inspector-head {
       display: flex;
@@ -381,7 +413,6 @@
       font-size: 11px;
       cursor: pointer;
     }
-    .btn-danger:hover { background: rgba(226, 92, 92, 0.25); }
     .list-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -405,6 +436,17 @@
     .log-time { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
     .log-item strong { color: var(--accent); }
 
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-pill {
+      background: #17121e;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      text-align: center;
+    }
+    .stat-pill .val { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .stat-pill .lbl { font-size: 10px; color: var(--muted); }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -415,7 +457,7 @@
       align-items: center;
       justify-content: center;
       z-index: 60;
-      padding: 20px;
+      padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -423,8 +465,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
-      max-width: 860px;
-      max-height: 86vh;
+      max-width: 880px;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -435,46 +477,126 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
-    .modal-header h2 { font-size: 14px; color: var(--accent); }
-    .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .modal-header h2 { font-size: 15px; color: var(--accent); }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
     .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .pipeline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stage-card {
-      background: #18131f;
+
+    /* Forge Layout */
+    .forge-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .forge-preview-box {
+      background: repeating-conic-gradient(#241d2d 0% 25%, #191420 0% 50%) 50% / 16px 16px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px;
+      border-radius: 10px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .forge-preview-box img { image-rendering: pixelated; max-width: 88%; max-height: 88%; }
+    .forge-controls { display: flex; flex-direction: column; gap: 10px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-chip {
+      background: #17121e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .opt-chip.active {
+      border-color: var(--accent);
+      background: #442f22;
+      color: #ffe3b0;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.35);
+      display: inline-block;
+    }
+
+    /* Giant Community Board Modal */
+    .board-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .board-form {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 9px;
     }
-    .stage-card h3 { font-size: 12px; color: var(--accent); }
-    .stage-card p { font-size: 11px; color: var(--muted); line-height: 1.45; }
-    .stage-card img {
-      width: 100%;
-      border-radius: 6px;
-      border: 1px solid #352940;
-      background: repeating-conic-gradient(#26202e 0% 25%, #1d1824 0% 50%) 50% / 14px 14px;
-      image-rendering: pixelated;
+    .board-feed { display: flex; flex-direction: column; gap: 10px; }
+    .board-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-card {
+      background: #231c2c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-    .sha-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
-      color: var(--green);
-      background: rgba(105, 201, 141, 0.1);
-      border: 1px solid rgba(105, 201, 141, 0.35);
+    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .post-author { display: flex; align-items: center; gap: 8px; }
+    .post-avatar {
+      width: 30px;
+      height: 30px;
       border-radius: 6px;
-      padding: 5px 8px;
-      word-break: break-all;
+      background: #15101b;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .post-avatar img { max-width: 26px; max-height: 28px; image-rendering: pixelated; }
+    .tag-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(243,189,104,0.16);
+      border: 1px solid rgba(243,189,104,0.45);
+      color: #ffe0a8;
+    }
+    .post-title { font-size: 14px; font-weight: 700; color: #fff6e8; }
+    .post-body { font-size: 12.5px; color: #dcd2e6; line-height: 1.55; white-space: pre-wrap; user-select: text; }
+    .post-img { max-width: 100%; max-height: 220px; border-radius: 7px; border: 1px solid var(--border); object-fit: contain; background: #141018; }
+    .post-link { font-size: 12px; color: var(--blue); text-decoration: none; word-break: break-all; }
+    .post-link:hover { text-decoration: underline; }
+    .post-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .comment-list { display: flex; flex-direction: column; gap: 4px; padding-left: 8px; border-left: 2px solid var(--border); }
+    .comment-item { font-size: 11.5px; color: var(--muted); }
+    .comment-item strong { color: var(--text); }
+
+    @media (max-width: 820px) {
+      .forge-layout, .board-layout { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span class="brand-badge">STUDIO</span>
-      <h1>像素客栈村 · 游戏编辑器工作台</h1>
+      <span class="brand-badge">STUDIO V2</span>
+      <h1>像素客栈村 · 大地图共建工作台</h1>
     </div>
 
     <div class="mode-switch">
@@ -483,22 +605,21 @@
     </div>
 
     <div class="toolbar">
-      <button class="pill active" id="btnToggleLeft" title="收起/展开左侧资产仓库">◧ 仓库</button>
-      <button class="pill active" id="btnToggleRight" title="收起/展开右侧属性面板">◨ 属性</button>
-      <button class="pill" id="btnWalkNav">🧭 Walk Nav</button>
-      <button class="pill" id="btnTime">🌅 午后暖光</button>
+      <button class="pill primary" id="btnOpenBoard">📋 群友大榜单 (<span id="boardCountTop">0</span>)</button>
+      <button class="pill" id="btnQuickAvatar">✨ 捏脸</button>
+      <button class="pill" id="btnQuickProp">🪑 捏桌子</button>
+      <button class="pill active" id="btnToggleLeft">◧ 仓库</button>
+      <button class="pill active" id="btnToggleRight">◨ 属性</button>
+      <button class="pill" id="btnWalkNav">🧭 路网</button>
+      <button class="pill" id="btnTime">🌅 午后</button>
       <button class="pill" id="btnSpeed">⚡ 1×</button>
-      <button class="pill" id="btnResetView">🔄 重置视图</button>
-      <button class="pill" id="btnPipeline">🔬 5 阶段管线</button>
-      <a class="pill" href="pipeline/stage0_threejs_7pass.html" target="_blank">🧊 灰盒工坊</a>
-      <button class="pill" id="btnExport">💾 导出工程</button>
+      <button class="pill" id="btnExport">💾 导出</button>
       <button class="pill" id="btnImport">📂 导入</button>
       <input type="file" id="importProjectInput" accept=".json" hidden />
     </div>
   </header>
 
   <div class="workbench">
-    <!-- Left Dock: Character Repo / Background Repo / Props Repo -->
     <aside class="left-dock">
       <div class="dock-tabs" id="leftTabs">
         <button class="active" data-ltab="chars">🎭 角色仓库</button>
@@ -511,78 +632,161 @@
       <input type="file" id="uploadPropInput" accept="image/*" hidden />
     </aside>
 
-    <!-- Center Viewport -->
     <main class="viewport" id="stageWrap">
       <div class="hud-top">
         <div class="hud-group">
-          <div class="hud-chip">场景 <strong id="sceneLabel">像素客栈村全景</strong></div>
-          <div class="hud-chip">时间 <strong id="clockDisplay">午时 · 14:20</strong></div>
+          <div class="hud-chip">场景 <strong id="sceneLabel">全景大客栈村 (2×1)</strong></div>
+          <div class="hud-chip">时间 <strong id="clockDisplay">第1天 09:00</strong></div>
           <div class="hud-chip">村民 <strong id="popCount">4</strong> 人</div>
+          <div class="hud-chip clickable" id="btnJumpWest">🏮 去西区客栈</div>
+          <div class="hud-chip clickable" id="btnJumpEast">📋 去东区大榜单</div>
+          <div class="hud-chip" id="syncBadge">💾 本地模式</div>
         </div>
         <div class="edit-banner" id="editBanner">
-          <span>🛠️ 编辑模式：拖拽村民 / 道具 / 路点调位置</span>
-          <button class="btn-mini" id="btnAddNodeMode">+ 点画布加路点</button>
+          <span>🛠️ 编辑模式：拖拽村民 / 道具 / 路点</span>
+          <button class="btn-mini" id="btnAddNodeMode">+ 加路点</button>
         </div>
       </div>
 
-      <canvas id="worldCanvas" width="1344" height="756"></canvas>
+      <canvas id="worldCanvas" width="2688" height="756"></canvas>
 
       <div class="hud-bottom" id="hintBar">
-        运行模式：点击村民查看属性 · 点击地图任意处派发移动 · 滚轮缩放 · 右键/空白处拖拽平移
+        拖拽平移浏览双倍宽大村 · 点击东区巨型木牌或顶部「群友大榜单」贴作品/留言 · 滚轮缩放
+      </div>
+
+      <div class="minimap-wrap" id="minimapWrap">
+        <div class="minimap-head">
+          <span>🗺️ 全村小地图</span>
+          <span id="minimapZoneLabel">客栈区</span>
+        </div>
+        <canvas id="minimapCanvas" width="224" height="63"></canvas>
       </div>
     </main>
 
-    <!-- Right Dock: Inspector / Residents / Logs -->
     <aside class="right-dock">
       <div class="dock-tabs" id="rightTabs">
-        <button class="active" data-rtab="inspector">🔧 属性检视</button>
-        <button data-rtab="residents">👥 在村村民</button>
-        <button data-rtab="logs">📜 事件流</button>
+        <button class="active" data-rtab="inspector">🔧 属性</button>
+        <button data-rtab="residents">👥 村民</button>
+        <button data-rtab="primitives">🧩 原语</button>
+        <button data-rtab="logs">📜 日志</button>
       </div>
       <div class="dock-body" id="rightBody"></div>
     </aside>
   </div>
 
-  <!-- 5-Stage Pipeline Modal -->
-  <div class="modal-backdrop" id="pipelineModal">
+  <!-- Giant Community Board Modal -->
+  <div class="modal-backdrop" id="boardModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>nb3-pixel-scene-craft V6.0 全流程产出品检视（已修复贴图杂点与坐标重叠）</h2>
-        <button class="modal-close" data-close="pipelineModal">×</button>
+        <h2>📋 像素客栈村 · 群友大榜单（大家可自由往上面放作品、需求、贴图与留言）</h2>
+        <button class="modal-close" data-close="boardModal">×</button>
       </div>
       <div class="modal-body">
-        <div class="sha-badge">
-          Clean Plate 只读锁 (SHA-256): cd426e9eab632eb0b924d1e5120ea054640bc8f9dca18a001da53de3b716ac58 · 连通域切分 + 二值透明 alpha ∈ {0, 255} PASS
-        </div>
-        <div class="pipeline-grid">
-          <div class="stage-card">
-            <h3>Stage 1 · C0 试金石 (背景仓库内置)</h3>
-            <p><code>storybook-ink</code> 风格 DNA 锚点，可直接从左侧「背景仓库」一键切换为庭院特写场景。</p>
-            <img src="assets/stage1_c0_pilot.jpg" alt="Stage 1" />
+        <div class="board-layout">
+          <div class="board-form">
+            <div style="font-size:13px;font-weight:700;color:var(--accent);">📌 往大榜单贴一张新卡片</div>
+            <label class="field">分类标签
+              <select id="postCat">
+                <option value="project">🚀 秀作品 / 项目</option>
+                <option value="bounty">📢 开源悬赏 / 招人</option>
+                <option value="gallery">🖼️ 贴图 / 像素画</option>
+                <option value="note">💬 每日签到 / 留言</option>
+              </select>
+            </label>
+            <label class="field">发布者（自动联动当前选中角色）
+              <input id="postAuthor" placeholder="你的群昵称" />
+            </label>
+            <label class="field">标题
+              <input id="postTitle" placeholder="例如：我给客栈画了新老板娘 / 求组队做AI剧情" />
+            </label>
+            <label class="field">内容介绍
+              <textarea id="postBody" rows="3" placeholder="写下项目亮点、想招什么角色，或者留句话..."></textarea>
+            </label>
+            <label class="field">直达链接（可选）
+              <input id="postLink" placeholder="粘贴作品或仓库网址（选填）" />
+            </label>
+            <label class="field">附带截图/像素图（可选）
+              <input type="file" id="postImageInput" accept="image/*" />
+            </label>
+            <button class="pill primary" id="btnSubmitPost" style="justify-content:center;padding:8px;">📌 贴到村口大榜单</button>
           </div>
-          <div class="stage-card">
-            <h3>Stage 2 · 完整村落 Clean Plate</h3>
-            <p>1344×756 等距村落全景底图，已校准 20 个无穿模路点（含木拱桥面与工坊院落修复）。</p>
-            <img src="assets/stage2_village_clean_plate.jpg" alt="Stage 2" />
-          </div>
-          <div class="stage-card">
-            <h3>Stage 3 · 无损二值透明道具</h3>
-            <p>露天茶席、悬赏榜、炼金炉、前景桃花树；已移除散落杂点，可在「场景编辑」模式自由拖拽。</p>
-            <img src="assets/stage3_props_sheet.png" alt="Stage 3" />
-          </div>
-          <div class="stage-card">
-            <h3>Stage 4 · 群友角色精灵表</h3>
-            <p>已用连通域精准分割修复相邻像素误切，支持左侧「角色仓库」导入自定义 PNG 角色。</p>
-            <img src="assets/stage4_characters_sheet.png" alt="Stage 4" />
+          <div class="board-feed">
+            <div class="board-tabs" id="boardFilterTabs">
+              <button class="opt-chip active" data-bcat="all">全部</button>
+              <button class="opt-chip" data-bcat="project">🚀 秀作品</button>
+              <button class="opt-chip" data-bcat="bounty">📢 悬赏招人</button>
+              <button class="opt-chip" data-bcat="gallery">🖼️ 贴图墙</button>
+              <button class="opt-chip" data-bcat="note">💬 留言签到</button>
+            </div>
+            <div id="boardPostsList" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Pixel Avatar Forge Modal -->
+  <div class="modal-backdrop" id="avatarForgeModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-header">
+        <h2>✨ 像素捏脸工坊（生成二值透明小人，直接存入「角色仓库」）</h2>
+        <button class="modal-close" data-close="avatarForgeModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="forge-layout">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="forge-preview-box">
+              <img id="avatarPreviewImg" alt="角色预览" style="width:126px;height:204px;" />
+            </div>
+            <label class="field">角色名称<input id="forgeCharName" value="新群友" /></label>
+            <label class="field">职业人设<input id="forgeCharRole" value="江湖共建侠客" /></label>
+            <button class="btn-block" id="btnRandomAvatar">🎲 随机捏一个</button>
+            <button class="pill primary" id="btnSaveAvatarAndSpawn" style="justify-content:center;padding:8px;">✨ 存进角色仓库并进村</button>
+            <button class="btn-block" id="btnSaveAvatarOnly">💾 仅存入角色仓库</button>
+          </div>
+          <div class="forge-controls" id="avatarForgeControls"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pixel Prop / Furniture Forge Modal -->
+  <div class="modal-backdrop" id="propForgeModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-header">
+        <h2>🪑 像素家具 / 桌子捏造工坊（自动带防穿模碰撞体，存入「道具仓库」）</h2>
+        <button class="modal-close" data-close="propForgeModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="forge-layout">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="forge-preview-box">
+              <img id="propPreviewImg" alt="道具预览" style="width:192px;height:192px;" />
+            </div>
+            <label class="field">家具名称<input id="forgePropLabel" value="群友功夫茶桌" /></label>
+            <button class="btn-block" id="btnRandomProp">🎲 随机搭配一套</button>
+            <button class="pill primary" id="btnSavePropAndPlace" style="justify-content:center;padding:8px;">🪑 存进道具仓库并摆放</button>
+            <button class="btn-block" id="btnSavePropOnly">💾 仅存入道具仓库</button>
+          </div>
+          <div class="forge-controls" id="propForgeControls"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="primitives/village-primitives.js"></script>
+  <script src="primitives/pixel-forge.js"></script>
   <script>
     // =========================================================================
-    // 1. Repositories: Character Repo, Background Repo, 2.5D Props Repo
+    // 1. Gameplay Primitives Runtime (原语层初始化)
+    // =========================================================================
+    const runtime = window.VillagePrimitives.createVillageRuntime({
+      apiBase: './api',
+      storageKey: 'pixel_village_studio_v2'
+    });
+
+    // =========================================================================
+    // 2. Repositories: Character Repo, Prop Repo, Background Repo (2x1 Wide Default)
     // =========================================================================
     const characterRepo = [
       { id: 'aliang',      name: '阿良',   defaultRole: '仙剑客栈掌柜',         src: 'assets/sprites/aliang.png',      color: '#e06d53' },
@@ -592,59 +796,149 @@
     ];
 
     const propRepo = [
-      { id: 'tea_table',     label: '露天茶席',   src: 'assets/props/tea_table.png',     defaultScale: 0.64 },
-      { id: 'alchemy_stove', label: '田园炼金炉', src: 'assets/props/alchemy_stove.png', defaultScale: 0.66 },
-      { id: 'noticeboard',   label: '开源悬赏榜', src: 'assets/props/noticeboard.png',   defaultScale: 0.84 },
-      { id: 'peach_tree',    label: '前景桃花树', src: 'assets/props/peach_tree.png',    defaultScale: 0.80 }
+      { id: 'tea_table',     label: '露天茶席',   src: 'assets/props/tea_table.png',     defaultScale: 0.64, rx: 32, ry: 17 },
+      { id: 'alchemy_stove', label: '田园炼金炉', src: 'assets/props/alchemy_stove.png', defaultScale: 0.66, rx: 30, ry: 16 },
+      { id: 'noticeboard',   label: '开源悬赏榜', src: 'assets/props/noticeboard.png',   defaultScale: 0.84, rx: 36, ry: 18 },
+      { id: 'mega_board',    label: '巨型瓦顶大榜单', src: 'assets/props/mega_board.png', defaultScale: 0.92, rx: 68, ry: 26 },
+      { id: 'peach_tree',    label: '前景桃花树', src: 'assets/props/peach_tree.png',    defaultScale: 0.80, rx: 28, ry: 15 }
+    ];
+
+    const WEST_NODES = {
+      inn_porch:      { x: 345, y: 332, label: '仙剑客栈廊下' },
+      inn_yard:       { x: 438, y: 348, label: '客栈青石院' },
+      inn_gate_in:    { x: 522, y: 346, label: '院内月亮门' },
+      moon_gate:      { x: 562, y: 356, label: '月亮门洞' },
+      gate_outside:   { x: 616, y: 388, label: '客栈门前' },
+      plaza_north:    { x: 730, y: 342, label: '西广场北口' },
+      north_trail:    { x: 730, y: 238, label: '北山石阶' },
+      plaza_ne:       { x: 835, y: 362, label: '西广场东北' },
+      plaza_west:     { x: 688, y: 442, label: '西广场西侧' },
+      plaza_south:    { x: 758, y: 506, label: '古井南侧' },
+      plaza_east:     { x: 862, y: 438, label: '西广场东侧' },
+      workshop_road:  { x: 910, y: 362, label: '工坊石径' },
+      workshop_entry: { x: 972, y: 330, label: '工坊入口' },
+      workshop_yard:  { x: 1022, y: 304, label: '开源工坊前院' },
+      farm_entry:     { x: 618, y: 496, label: '炼金炉前空地' },
+      farm_south:     { x: 662, y: 546, label: '农田东小路' },
+      bridge_west:    { x: 948, y: 528, label: '木拱桥西口' },
+      bridge_top:     { x: 1032, y: 558, label: '溪上木拱桥' },
+      bridge_east:    { x: 1106, y: 608, label: '木拱桥东口' },
+      east_bank:      { x: 1168, y: 640, label: '溪东赏花岸' },
+      east_willow:    { x: 1228, y: 588, label: '柳荫东径' }
+    };
+
+    const WEST_EDGES = [
+      ['inn_porch','inn_yard'],['inn_yard','inn_gate_in'],['inn_gate_in','moon_gate'],
+      ['moon_gate','gate_outside'],['gate_outside','plaza_north'],['gate_outside','plaza_west'],
+      ['plaza_north','north_trail'],['plaza_north','plaza_ne'],['plaza_ne','plaza_east'],
+      ['plaza_ne','workshop_road'],['plaza_west','plaza_south'],['plaza_west','farm_entry'],
+      ['farm_entry','farm_south'],['farm_south','plaza_south'],['plaza_south','plaza_east'],
+      ['plaza_south','bridge_west'],['plaza_east','workshop_road'],['plaza_east','bridge_west'],
+      ['workshop_road','workshop_entry'],['workshop_entry','workshop_yard'],
+      ['bridge_west','bridge_top'],['bridge_top','bridge_east'],['bridge_east','east_bank'],
+      ['east_bank','east_willow']
+    ];
+
+    function makeEastNodes(offsetX) {
+      return {
+        east_entry:     { x: offsetX + 310, y: 475, label: '东广场西口' },
+        east_steps:     { x: offsetX + 380, y: 345, label: '桃花石径' },
+        east_ring_w:    { x: offsetX + 520, y: 410, label: '圆形广场西' },
+        east_center:    { x: offsetX + 675, y: 415, label: '群友中心广场' },
+        east_ring_n:    { x: offsetX + 680, y: 300, label: '集市北廊' },
+        east_ring_e:    { x: offsetX + 835, y: 415, label: '圆形广场东' },
+        east_ring_s:    { x: offsetX + 680, y: 530, label: '溪畔广场南' },
+        board_front:    { x: offsetX + 915, y: 305, label: '巨型大榜单前' },
+        board_side:     { x: offsetX + 1015, y: 365, label: '大榜单东侧' },
+        east_stall:     { x: offsetX + 1060, y: 455, label: '东集市摊位' },
+        garden_lane:    { x: offsetX + 945, y: 545, label: '共享菜地入口' },
+        river_dock:     { x: offsetX + 585, y: 590, label: '溪边小木台' }
+      };
+    }
+
+    const EAST_EDGES = [
+      ['east_entry','east_steps'],['east_entry','east_ring_w'],['east_steps','east_ring_n'],
+      ['east_ring_w','east_center'],['east_ring_n','east_center'],['east_center','east_ring_e'],
+      ['east_center','east_ring_s'],['east_ring_n','board_front'],['east_ring_e','board_front'],
+      ['board_front','board_side'],['board_side','east_stall'],['east_ring_e','east_stall'],
+      ['east_ring_e','garden_lane'],['east_ring_s','garden_lane'],['east_ring_s','river_dock'],
+      ['east_ring_w','river_dock']
     ];
 
     const backgroundRepo = [
       {
-        id: 'village_full',
-        name: '像素客栈村全景',
-        sub: 'Stage 2 Clean Plate · 1344×756',
-        src: 'assets/stage2_village_clean_plate.jpg',
+        id: 'village_wide',
+        name: '全景大客栈村 (2×1)',
+        sub: '西区客栈 + 东区群友广场 · 2688×756',
+        src: 'assets/stage2_village_wide.jpg',
+        width: 2688,
+        height: 756,
         hasWater: true,
-        lanterns: [[285,222],[335,192],[385,155],[435,190],[490,215],[222,270],[932,410],[560,502],[1090,260]],
-        nodes: {
-          inn_porch:      { x: 345, y: 332, label: '仙剑客栈廊下' },
-          inn_yard:       { x: 438, y: 348, label: '客栈青石院' },
-          inn_gate_in:    { x: 522, y: 346, label: '院内月亮门' },
-          moon_gate:      { x: 562, y: 356, label: '月亮门洞' },
-          gate_outside:   { x: 616, y: 388, label: '客栈门前' },
-          plaza_north:    { x: 730, y: 342, label: '广场北口' },
-          north_trail:    { x: 730, y: 238, label: '北山石阶' },
-          plaza_ne:       { x: 835, y: 362, label: '广场东北口' },
-          plaza_west:     { x: 688, y: 442, label: '广场西侧' },
-          plaza_south:    { x: 758, y: 506, label: '古井南侧' },
-          plaza_east:     { x: 862, y: 438, label: '广场东侧' },
-          workshop_road:  { x: 910, y: 362, label: '工坊石径' },
-          workshop_entry: { x: 972, y: 330, label: '工坊入口' },
-          workshop_yard:  { x: 1022, y: 304, label: '开源工坊前院' },
-          farm_entry:     { x: 618, y: 496, label: '炼金炉前空地' },
-          farm_south:     { x: 662, y: 546, label: '农田东侧小路' },
-          bridge_west:    { x: 948, y: 528, label: '木拱桥西口' },
-          bridge_top:     { x: 1032, y: 558, label: '溪上木拱桥面' },
-          bridge_east:    { x: 1106, y: 608, label: '木拱桥东口' },
-          east_bank:      { x: 1168, y: 640, label: '溪东赏花岸' },
-          east_willow:    { x: 1228, y: 588, label: '柳荫溪畔' }
-        },
-        edges: [
-          ['inn_porch','inn_yard'],['inn_yard','inn_gate_in'],['inn_gate_in','moon_gate'],
-          ['moon_gate','gate_outside'],['gate_outside','plaza_north'],['gate_outside','plaza_west'],
-          ['plaza_north','north_trail'],['plaza_north','plaza_ne'],['plaza_ne','plaza_east'],
-          ['plaza_ne','workshop_road'],['plaza_west','plaza_south'],['plaza_west','farm_entry'],
-          ['farm_entry','farm_south'],['farm_south','plaza_south'],['plaza_south','plaza_east'],
-          ['plaza_south','bridge_west'],['plaza_east','workshop_road'],['plaza_east','bridge_west'],
-          ['workshop_road','workshop_entry'],['workshop_entry','workshop_yard'],
-          ['bridge_west','bridge_top'],['bridge_top','bridge_east'],['bridge_east','east_bank'],
-          ['east_bank','east_willow']
+        boardAnchor: { x: 2306, y: 214, w: 148, h: 74, clickRx: 115, clickRy: 95 },
+        lanterns: [
+          [285,222],[385,155],[490,215],[932,410],[1090,260],
+          [1705,260],[1698,440],[1825,515],[2398,270],[2348,445],[2200,520]
         ],
+        nodes: { ...WEST_NODES, ...makeEastNodes(1344) },
+        edges: [...WEST_EDGES, ...EAST_EDGES, ['east_willow', 'east_entry']],
         props: [
           { uid: 'p1', repoId: 'tea_table',     label: '露天茶席',   x: 582, y: 442, scale: 0.62 },
           { uid: 'p2', repoId: 'alchemy_stove', label: '田园炼金炉', x: 538, y: 496, scale: 0.64 },
-          { uid: 'p3', repoId: 'noticeboard',   label: '开源悬赏榜', x: 936, y: 442, scale: 0.82 },
+          { uid: 'p3', repoId: 'noticeboard',   label: '客栈小榜',   x: 936, y: 442, scale: 0.80 },
           { uid: 'p4', repoId: 'peach_tree',    label: '前景桃花树', x: 798, y: 616, scale: 0.78 }
+        ],
+        staticObstacles: [
+          { x: 760, y: 425, rx: 46, ry: 28 },
+          { x: 455, y: 295, rx: 34, ry: 22 },
+          { x: 525, y: 405, rx: 32, ry: 18 },
+          { x: 1068, y: 298, rx: 42, ry: 24 },
+          { x: 2306, y: 220, rx: 110, ry: 55 },
+          { x: 1920, y: 210, rx: 68, ry: 32 },
+          { x: 2510, y: 345, rx: 60, ry: 35 }
+        ]
+      },
+      {
+        id: 'plaza_east',
+        name: '东区群友大广场',
+        sub: '大榜单 + 集市 + 共享菜地 · 1344×756',
+        src: 'assets/stage2_plaza_east.jpg',
+        width: 1344,
+        height: 756,
+        hasWater: false,
+        boardAnchor: { x: 962, y: 214, w: 148, h: 74, clickRx: 115, clickRy: 95 },
+        lanterns: [[361,260],[354,440],[481,515],[1054,270],[1004,445],[856,520]],
+        nodes: makeEastNodes(0),
+        edges: EAST_EDGES,
+        props: [],
+        staticObstacles: [
+          { x: 962, y: 220, rx: 110, ry: 55 },
+          { x: 576, y: 210, rx: 68, ry: 32 },
+          { x: 1166, y: 345, rx: 60, ry: 35 }
+        ]
+      },
+      {
+        id: 'village_full',
+        name: '西区像素客栈村',
+        sub: 'Stage 2 Clean Plate · 1344×756',
+        src: 'assets/stage2_village_clean_plate.jpg',
+        width: 1344,
+        height: 756,
+        hasWater: true,
+        boardAnchor: null,
+        lanterns: [[285,222],[335,192],[385,155],[435,190],[490,215],[932,410],[1090,260]],
+        nodes: WEST_NODES,
+        edges: WEST_EDGES,
+        props: [
+          { uid: 'w1', repoId: 'tea_table',     label: '露天茶席',   x: 582, y: 442, scale: 0.62 },
+          { uid: 'w2', repoId: 'alchemy_stove', label: '田园炼金炉', x: 538, y: 496, scale: 0.64 },
+          { uid: 'w3', repoId: 'noticeboard',   label: '开源悬赏榜', x: 936, y: 442, scale: 0.82 },
+          { uid: 'w4', repoId: 'peach_tree',    label: '前景桃花树', x: 798, y: 616, scale: 0.78 }
+        ],
+        staticObstacles: [
+          { x: 760, y: 425, rx: 46, ry: 28 },
+          { x: 455, y: 295, rx: 34, ry: 22 },
+          { x: 525, y: 405, rx: 32, ry: 18 },
+          { x: 1068, y: 298, rx: 42, ry: 24 }
         ]
       },
       {
@@ -652,7 +946,10 @@
         name: '仙剑客栈庭院特写',
         sub: 'Stage 1 C0 Pilot · 1344×756',
         src: 'assets/stage1_c0_pilot.jpg',
+        width: 1344,
+        height: 756,
         hasWater: false,
+        boardAnchor: null,
         lanterns: [[270,380],[418,375],[568,315],[672,115],[792,165],[938,245]],
         nodes: {
           porch_left:  { x: 355, y: 495, label: '客栈西廊' },
@@ -671,30 +968,104 @@
         ],
         props: [
           { uid: 'c1', repoId: 'tea_table', label: '庭院品茶桌', x: 755, y: 472, scale: 0.86 }
-        ]
+        ],
+        staticObstacles: [{ x: 842, y: 525, rx: 52, ry: 32 }]
+      }
+    ];
+
+    // Default Community Board Posts
+    let boardPosts = [
+      {
+        id: 'seed_1',
+        category: 'project',
+        title: '🏮 像素客栈村 V2 大地图上线！',
+        body: '西区仙剑客栈 + 东区群友大广场已打通！现在可以直接点顶部「✨ 捏脸」或「🪑 捏桌子」，作品会自动进仓库并摆到村里。',
+        link: '',
+        author: 'M_Y_F',
+        avatarSrc: 'assets/sprites/myf.png',
+        imageData: '',
+        likes: 6,
+        comments: [{ author: '阿良', text: '太酷了，赶紧把我的客栈菜单也贴上来！', ts: Date.now() - 300000 }],
+        createdAt: Date.now() - 600000
+      },
+      {
+        id: 'seed_2',
+        category: 'bounty',
+        title: '📢 悬赏：征集群友专属 NPC 与客栈招牌菜',
+        body: '每个群友都可以去「角色仓库」捏一个自己的像素形象，写上人设和口头禅，后面接上剧情原语就能自动演《模拟人生》！',
+        link: '',
+        author: '肖俊飙',
+        avatarSrc: 'assets/sprites/xiaojunbiao.png',
+        imageData: '',
+        likes: 4,
+        comments: [],
+        createdAt: Date.now() - 400000
+      },
+      {
+        id: 'seed_3',
+        category: 'note',
+        title: '🧪 东区菜地已开垦，欢迎来帮浇水',
+        body: '我在东广场右下角圈了共享菜地，后续接入原语层的浇水/好感度系统，互浇菜地还能换灵芝萝卜。',
+        link: '',
+        author: '理科生',
+        avatarSrc: 'assets/sprites/likesheng.png',
+        imageData: '',
+        likes: 3,
+        comments: [],
+        createdAt: Date.now() - 200000
       }
     ];
 
     // =========================================================================
-    // 2. Runtime State
+    // 3. Runtime State & Scene Helpers
     // =========================================================================
-    let activeBgId = 'village_full';
-    let editorMode = 'play'; // 'play' | 'edit'
+    let activeBgId = 'village_wide';
+    let editorMode = 'play';
     let addNodeMode = false;
     let leftTab = 'chars';
     let rightTab = 'inspector';
+    let boardFilter = 'all';
     let showWalkNav = false;
     let timeMode = 0;
     let simSpeed = 1;
-    let gameMinutes = 14 * 60 + 20;
-
-    let selected = { kind: 'villager', id: 'aliang' }; // kind: 'villager' | 'prop' | null
+    let selected = { kind: 'villager', id: 'aliang' };
     let residents = [];
     let logs = [];
     const imageCache = {};
 
     function getScene() {
       return backgroundRepo.find(b => b.id === activeBgId) || backgroundRepo[0];
+    }
+
+    function registerSceneZones(scene) {
+      runtime.zones.clear();
+      if (scene.id === 'village_wide') {
+        runtime.zones.register({ id: 'west_inn', label: '西区 · 仙剑客栈', x: 0, y: 0, w: 660, h: 756 });
+        runtime.zones.register({ id: 'west_plaza', label: '西区 · 古井工坊', x: 660, y: 0, w: 684, h: 756 });
+        runtime.zones.register({ id: 'east_plaza', label: '东区 · 群友广场', x: 1344, y: 0, w: 820, h: 756 });
+        runtime.zones.register({ id: 'mega_board', label: '东区 · 巨型大榜单', x: 2164, y: 0, w: 524, h: 420 });
+        runtime.zones.register({ id: 'east_farm', label: '东区 · 共享菜地', x: 2164, y: 420, w: 524, h: 336 });
+      } else if (scene.id === 'plaza_east') {
+        runtime.zones.register({ id: 'east_plaza', label: '群友广场', x: 0, y: 0, w: 820, h: 756 });
+        runtime.zones.register({ id: 'mega_board', label: '巨型大榜单', x: 820, y: 0, w: 524, h: 420 });
+        runtime.zones.register({ id: 'east_farm', label: '共享菜地', x: 820, y: 420, w: 524, h: 336 });
+      } else {
+        runtime.zones.register({ id: 'main', label: scene.name, x: 0, y: 0, w: scene.width, h: scene.height });
+      }
+      runtime.interactables.items.clear();
+      if (scene.boardAnchor) {
+        const ba = scene.boardAnchor;
+        runtime.interactables.register({
+          id: 'mega_board',
+          label: '群友大榜单',
+          x: ba.x,
+          y: ba.y,
+          rx: ba.clickRx,
+          ry: ba.clickRy,
+          verbs: ['inspect', 'post'],
+          onInvoke: () => openBoardModal()
+        });
+      }
     }
 
     function ensureImage(src) {
@@ -713,15 +1084,13 @@
     }
 
     function addLog(html) {
-      const hh = String(Math.floor(gameMinutes / 60) % 24).padStart(2, '0');
-      const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
-      logs.unshift({ time: `${hh}:${mm}`, html });
-      if (logs.length > 50) logs.pop();
+      logs.unshift({ time: runtime.clock.formatTime(), html });
+      if (logs.length > 60) logs.pop();
       if (rightTab === 'logs') renderRightDock();
     }
 
     // =========================================================================
-    // 3. Pathfinding & Villager Initialization
+    // 4. Pathfinding & Villager Simulation
     // =========================================================================
     function buildAdj(scene) {
       const adj = {};
@@ -763,7 +1132,8 @@
       const scene = getScene();
       const keys = Object.keys(scene.nodes);
       const nodeKey = scene.nodes[cfg.homeNode] ? cfg.homeNode : keys[0];
-      const pt = scene.nodes[nodeKey] || { x: 672, y: 420, label: '广场' };
+      const pt = scene.nodes[nodeKey] || { x: scene.width / 2, y: 420, label: '广场' };
+      runtime.economy.ensureWallet(cfg.id);
       return {
         id: cfg.id,
         name: cfg.name,
@@ -772,10 +1142,11 @@
         color: cfg.color || '#f3bd68',
         scale: cfg.scale || 1.0,
         bio: cfg.bio || '像素客栈村共建村民。',
-        lines: cfg.lines || [`大家好，我是${cfg.name}！`, '一起把像素客栈村越建越热闹！'],
+        lines: cfg.lines || [`大家好，我是${cfg.name}！`, '刚去东区大榜单贴了个新点子！'],
         x: cfg.x ?? pt.x,
         y: cfg.y ?? pt.y,
         currNode: nodeKey,
+        lastZoneId: null,
         path: [],
         facing: 1,
         state: 'idle',
@@ -784,8 +1155,7 @@
         walkPhase: Math.random() * 6,
         bubble: cfg.lines?.[0] || '',
         bubbleTimer: 4,
-        talkCooldown: 4,
-        affinity: {}
+        talkCooldown: 4
       };
     }
 
@@ -793,27 +1163,26 @@
       residents = [
         makeVillager({
           id: 'aliang', name: '阿良', role: '仙剑客栈掌柜', repoId: 'aliang', color: '#e06d53', homeNode: 'inn_yard',
-          bio: '提议打造像素版《仙剑客栈》的发起人，最爱招呼群友来院里喝桂花酒、聊产品与内容。',
-          lines: ['客栈新到了桂花酿，快来院里坐！', '各搞各的擅长的，后面真能做成网游！', '谁来认领个厨师或说书人角色？']
+          bio: '提议打造像素版《仙剑客栈》的发起人，最爱招呼群友来院里喝桂花酒。',
+          lines: ['客栈新到了桂花酿，快来院里坐！', '东区广场建好啦，快去大榜单挂作品！']
         }),
         makeVillager({
-          id: 'xiaojunbiao', name: '肖俊飙', role: '元宇宙布道师', repoId: 'xiaojunbiao', color: '#5ba8d9', homeNode: 'bridge_top',
-          bio: '喊出“做个大的，每个群友认领一个角色，直接实现元宇宙”的热血策划。',
-          lines: ['每个群友认领一个 NPC，直接实现元宇宙！', '站在这木拱桥面上看全村，视野太棒了！', '回头把群聊热梗都写进悬赏榜！']
+          id: 'xiaojunbiao', name: '肖俊飙', role: '元宇宙布道师', repoId: 'xiaojunbiao', color: '#5ba8d9', homeNode: 'east_center',
+          bio: '喊出“每个群友认领一个角色，直接实现元宇宙”的热血策划。',
+          lines: ['东区大广场视野太爽了！', '快点左上角捏脸，把自己的形象存进角色仓库！']
         }),
         makeVillager({
-          id: 'myf', name: 'M_Y_F', role: '工坊架构师 · 开源村长', repoId: 'myf', color: '#69c98d', homeNode: 'workshop_yard',
-          bio: 'Build in Public 推动者，负责搭建游戏编辑器工作台与 AI Agent 模拟框架。',
-          lines: ['游戏编辑器工作台上线了，大家可以直接拖道具换背景！', '贴图杂点和桥面坐标都修干净了。', '水车工坊今天刚合了一个新 PR！']
+          id: 'myf', name: 'M_Y_F', role: '工坊架构师 · 开源村长', repoId: 'myf', color: '#69c98d', homeNode: 'board_front',
+          bio: 'Build in Public 推动者，负责搭建游戏编辑器工作台与原语层架构。',
+          lines: ['大榜单和原语层都接好了，后续剧情直接挂钩子！', '试试捏张功夫茶桌摆在广场中间~']
         }),
         makeVillager({
-          id: 'likesheng', name: '理科生', role: '田园炼金农夫', repoId: 'likesheng', color: '#f3bd68', homeNode: 'farm_entry',
-          bio: '把《牧场物语》和科学炼金结合起来的硬核村民，在农田边支起了翡翠炼金炉。',
-          lines: ['这批灵芝萝卜长势不错，晚上送去客栈加菜。', '刚调出一瓶“灵感药水”，喝了写代码不掉头发。', '溪水流速锁定 8 FPS，观感非常舒适。']
+          id: 'likesheng', name: '理科生', role: '田园炼金农夫', repoId: 'likesheng', color: '#f3bd68', homeNode: 'garden_lane',
+          bio: '把《牧场物语》和科学炼金结合起来的硬核村民。',
+          lines: ['东边新开了共享菜地，回头都能来帮浇水！', '所有新捏的桌子都自带防穿模碰撞体。']
         })
       ];
       document.getElementById('popCount').textContent = residents.length;
-      addLog('<strong>Studio</strong>：工作台启动完成，已修复角色切图杂点、桃花树/炼金炉重叠与桥面高度问题。');
     }
 
     function relocateResidentsToScene(scene) {
@@ -838,28 +1207,21 @@
         v.stateText = `在${scene.nodes[targetId].label}驻足`;
         v.waitTimer = 3.5;
       }
-      updateLiveStatusText(v);
-    }
-
-    function updateLiveStatusText(v) {
       const el = document.querySelector(`[data-live-status="${v.id}"]`);
       if (el) el.textContent = v.stateText;
     }
 
-    // =========================================================================
-    // 4. Simulation Loop (Paused automatically in Edit Mode)
-    // =========================================================================
     const ENCOUNTERS = [
-      (a, b) => [`${b.name}，今晚去仙剑客栈喝一杯？`, `正合我意 ${a.name}！顺便聊聊新背景怎么画。`],
-      (a, b) => [`${b.name}，新工作台的角色仓库好用吧？`, `太方便了 ${a.name}，拖一拖就能摆好场景！`],
-      (a, b) => [`${b.name}，听说你刚在开源悬赏榜领了个大活？`, `哈哈是的 ${a.name}，回头来工坊一起看！`]
+      (a, b) => [`${b.name}，去东区大榜单看最新投稿了吗？`, `刚看完 ${a.name}，我还顺手点了个赞！`],
+      (a, b) => [`${b.name}，新上的像素捏脸和造桌子太好玩了！`, `是啊 ${a.name}，我也刚存了张茶桌进仓库！`],
+      (a, b) => [`${b.name}，今晚去仙剑客栈喝一杯？`, `好嘞 ${a.name}，顺便聊聊后面加什么剧情原语！`]
     ];
 
     function updateSimulation(dt) {
       if (editorMode !== 'play') return;
       const scene = getScene();
       const scaledDt = dt * simSpeed;
-      gameMinutes = (gameMinutes + scaledDt * 2.2) % (24 * 60);
+      runtime.clock.advance(scaledDt * 1.8);
 
       for (const v of residents) {
         if (v.bubbleTimer > 0) v.bubbleTimer -= scaledDt;
@@ -871,15 +1233,17 @@
           if (!target) { v.path = []; v.state = 'idle'; continue; }
           const dx = target.x - v.x, dy = target.y - v.y;
           const dist = Math.hypot(dx, dy);
-          const speed = 56;
+          const speed = 64;
           if (dist < 4) {
             v.x = target.x; v.y = target.y; v.currNode = targetId; v.path.shift();
             if (v.path.length === 0) {
               v.state = 'idle';
-              v.waitTimer = 3.5 + Math.random() * 4;
+              v.waitTimer = 3.2 + Math.random() * 4;
               v.stateText = `在${target.label}活动`;
-              updateLiveStatusText(v);
-              if (Math.random() < 0.5) {
+              runtime.bus.emit('resident:arrived', { id: v.id, name: v.name, node: targetId, label: target.label });
+              const el = document.querySelector(`[data-live-status="${v.id}"]`);
+              if (el) el.textContent = v.stateText;
+              if (Math.random() < 0.45) {
                 v.bubble = v.lines[Math.floor(Math.random() * v.lines.length)];
                 v.bubbleTimer = 4.2;
               }
@@ -895,67 +1259,48 @@
           v.waitTimer -= scaledDt;
           if (v.waitTimer <= 0) {
             const keys = Object.keys(scene.nodes);
-            if (keys.length > 1) {
-              const nextNode = keys[Math.floor(Math.random() * keys.length)];
-              assignDestination(v, nextNode);
-            }
+            if (keys.length > 1) assignDestination(v, keys[Math.floor(Math.random() * keys.length)]);
           }
+        }
+
+        const z = runtime.zones.queryPoint(v.x, v.y);
+        if (z && z.id !== v.lastZoneId) {
+          v.lastZoneId = z.id;
+          runtime.bus.emit('zone:entered', { entityId: v.id, name: v.name, zoneId: z.id, zoneLabel: z.label });
         }
       }
 
-      // Soft villager-to-villager collision separation (prevents body overlap)
       for (let i = 0; i < residents.length; i++) {
         for (let j = i + 1; j < residents.length; j++) {
           const a = residents[i], b = residents[j];
           const dx = b.x - a.x, dy = b.y - a.y;
           const d = Math.hypot(dx, dy);
-          const minSep = 30;
-          if (d > 0.1 && d < minSep) {
-            const push = (minSep - d) * 0.25;
-            const nx = dx / d, ny = dy / d;
-            a.x -= nx * push; a.y -= ny * push * 0.65;
-            b.x += nx * push; b.y += ny * push * 0.65;
+          if (d > 0.1 && d < 30) {
+            const push = (30 - d) * 0.25;
+            a.x -= (dx / d) * push; a.y -= (dy / d) * push * 0.65;
+            b.x += (dx / d) * push; b.y += (dy / d) * push * 0.65;
           }
         }
       }
 
-      // Solid foot-collider avoidance for ALL 2.5D props (tables, stove, board, trees)
-      // + baked map furniture/well footprints so villagers always steer around them!
-      const staticObstacles = scene.id === 'village_full'
-        ? [
-            { x: 760, y: 425, rx: 46, ry: 28 }, // central stone well
-            { x: 455, y: 295, rx: 34, ry: 22 }, // inn courtyard well
-            { x: 525, y: 405, rx: 32, ry: 18 }, // bench outside moon gate
-            { x: 1068, y: 298, rx: 42, ry: 24 } // workshop carpentry table
-          ]
-        : [
-            { x: 842, y: 525, rx: 52, ry: 32 }  // courtyard stone well
-          ];
-
       for (const v of residents) {
-        // Check dynamic 2.5D props
         for (const p of scene.props) {
           const repo = propRepo.find(r => r.id === p.repoId);
           const img = ensureImage(repo?.src || p.customSrc);
           const baseW = (img?.naturalWidth || 96) * p.scale;
-          const rx = Math.max(26, baseW * 0.44);
-          const ry = Math.max(16, baseW * 0.24);
+          const rx = repo?.rx ? repo.rx * p.scale : Math.max(26, baseW * 0.42);
+          const ry = repo?.ry ? repo.ry * p.scale : Math.max(15, baseW * 0.22);
           const cy = p.y - 8;
-          const nx = (v.x - p.x) / rx;
-          const ny = (v.y - cy) / ry;
+          const nx = (v.x - p.x) / rx, ny = (v.y - cy) / ry;
           const distSq = nx * nx + ny * ny;
           if (distSq < 1.0) {
             const dist = Math.max(0.01, Math.sqrt(distSq));
-            const pushX = (nx / dist) * rx;
-            const pushY = (ny / dist) * ry;
-            v.x = p.x + pushX;
-            v.y = cy + pushY;
+            v.x = p.x + (nx / dist) * rx;
+            v.y = cy + (ny / dist) * ry;
           }
         }
-        // Check static map obstacles
-        for (const o of staticObstacles) {
-          const nx = (v.x - o.x) / o.rx;
-          const ny = (v.y - o.y) / o.ry;
+        for (const o of scene.staticObstacles || []) {
+          const nx = (v.x - o.x) / o.rx, ny = (v.y - o.y) / o.ry;
           const distSq = nx * nx + ny * ny;
           if (distSq < 1.0) {
             const dist = Math.max(0.01, Math.sqrt(distSq));
@@ -969,36 +1314,46 @@
         for (let j = i + 1; j < residents.length; j++) {
           const a = residents[i], b = residents[j];
           if (a.talkCooldown > 0 || b.talkCooldown > 0) continue;
-          if (Math.hypot(a.x - b.x, a.y - b.y) < 52) {
+          if (Math.hypot(a.x - b.x, a.y - b.y) < 54) {
             const pair = ENCOUNTERS[Math.floor(Math.random() * ENCOUNTERS.length)](a, b);
             a.bubble = pair[0]; a.bubbleTimer = 5; a.talkCooldown = 18;
             b.bubble = pair[1]; b.bubbleTimer = 5; b.talkCooldown = 18;
             a.facing = b.x >= a.x ? 1 : -1;
             b.facing = a.x >= b.x ? 1 : -1;
-            const loc = scene.nodes[a.currNode]?.label || '村中';
-            addLog(`<strong>${a.name}</strong> 与 <strong>${b.name}</strong> 在${loc}偶遇：“${pair[0]}”`);
+            runtime.bus.emit('resident:talked', { a: a.id, b: b.id, aName: a.name, bName: b.name, line: pair[0] });
+            addLog(`<strong>${a.name}</strong> 与 <strong>${b.name}</strong> 偶遇：“${pair[0]}”`);
           }
         }
       }
     }
 
     // =========================================================================
-    // 5. Canvas Rendering (8-FPS Water + Y-Sort 2.5D + Editor Gizmos)
+    // 5. Canvas Rendering + Live Giant Board Sticky Notes + Minimap
     // =========================================================================
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const mctx = miniCanvas.getContext('2d');
+
     let viewScale = 1, panX = 0, panY = 0;
+    let lastRenderedW = 2688, lastRenderedH = 756;
+
     function fitCanvas() {
+      const scene = getScene();
+      if (canvas.width !== scene.width || canvas.height !== scene.height) {
+        canvas.width = scene.width;
+        canvas.height = scene.height;
+      }
       const wrap = document.getElementById('stageWrap');
       const vw = Math.max(320, wrap.clientWidth);
       const vh = Math.max(200, wrap.clientHeight);
-      // Always fill viewport edge-to-edge (no black borders at default zoom)
-      const coverScale = Math.max(vw / 1344, vh / 756);
-      const renderedW = Math.ceil(1344 * coverScale * viewScale);
-      const renderedH = Math.ceil(756 * coverScale * viewScale);
-      // Strict flush edge clamp: impossible to pan into empty background
+      const coverScale = Math.max(vw / Math.min(scene.width, 1344), vh / scene.height);
+      const renderedW = Math.ceil(scene.width * coverScale * viewScale);
+      const renderedH = Math.ceil(scene.height * coverScale * viewScale);
+      lastRenderedW = renderedW;
+      lastRenderedH = renderedH;
       const maxPanX = Math.max(0, (renderedW - vw) / 2);
       const maxPanY = Math.max(0, (renderedH - vh) / 2);
       panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
@@ -1006,46 +1361,99 @@
       canvas.style.width = `${renderedW}px`;
       canvas.style.height = `${renderedH}px`;
       canvas.style.transform = `translate(${Math.round(panX)}px, ${Math.round(panY)}px)`;
+
+      miniCanvas.width = scene.width > 1600 ? 224 : 150;
+      miniCanvas.height = Math.round(miniCanvas.width * (scene.height / scene.width));
     }
     window.addEventListener('resize', fitCanvas);
 
-    const WATER_RIPPLES = [
-      { x: 1270, y: 385, len: 24 }, { x: 1185, y: 468, len: 28 }, { x: 1125, y: 510, len: 22 },
-      { x: 1095, y: 542, len: 20 }, { x: 960, y: 618, len: 26 },  { x: 890, y: 662, len: 24 },
-      { x: 805, y: 705, len: 30 },  { x: 745, y: 734, len: 22 },  { x: 1230, y: 425, len: 18 }
-    ];
-    const PETALS = Array.from({ length: 18 }, () => ({
-      x: Math.random() * 1344, y: Math.random() * 756,
-      vx: 10 + Math.random() * 12, vy: 6 + Math.random() * 9, phase: Math.random() * 6
-    }));
-
-    function drawSteppedWater(elapsedSec) {
-      const frame = Math.floor(elapsedSec * 8);
-      for (let i = 0; i < 6; i++) {
-        const oy = (frame * 4 + i * 7) % 34;
-        ctx.fillStyle = (i + frame) % 2 === 0 ? 'rgba(235,252,255,0.85)' : 'rgba(176,234,245,0.72)';
-        ctx.fillRect(1212 + i * 6, 402 + oy, 3, 7);
-      }
-      for (let i = 0; i < 4; i++) {
-        const sx = 800 + ((frame * 3 + i * 7) % 24);
-        const sy = 232 + ((frame + i) % 3) * 3;
-        ctx.fillStyle = 'rgba(230,250,255,0.8)';
-        ctx.fillRect(sx, sy, 4, 2);
-      }
-      WATER_RIPPLES.forEach((r, idx) => {
-        const shift = ((frame + idx * 2) % 8) * 2;
-        const rx = Math.round(r.x - shift), ry = Math.round(r.y + shift * 0.5);
-        ctx.fillStyle = 'rgba(235,253,255,0.78)';
-        ctx.fillRect(rx, ry, r.len, 2);
-        ctx.fillStyle = 'rgba(128,214,226,0.55)';
-        ctx.fillRect(rx + 4, ry + 3, Math.max(8, r.len - 8), 2);
-      });
+    function focusWorldX(worldX) {
+      const scene = getScene();
+      const frac = (worldX / scene.width) - 0.5;
+      panX = -frac * lastRenderedW;
+      fitCanvas();
     }
 
-    function drawBubble(x, y, text) {
+    const STICKY_COLORS = ['#ffe57f', '#ffab91', '#80deea', '#c5e1a5', '#f48fb1', '#fff59d'];
+
+    function drawLiveBoardOverlay(scene, elapsedSec) {
+      const ba = scene.boardAnchor;
+      if (!ba) return;
+      ctx.save();
+      const count = Math.min(boardPosts.length, 15);
+      for (let i = 0; i < count; i++) {
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+        const sx = ba.x - 58 + col * 24 + (row % 2) * 3;
+        const sy = ba.y - 16 + row * 19 + col * 2.2;
+        ctx.fillStyle = '#261a14';
+        ctx.fillRect(Math.round(sx - 1), Math.round(sy - 1), 16, 14);
+        ctx.fillStyle = STICKY_COLORS[i % STICKY_COLORS.length];
+        ctx.fillRect(Math.round(sx), Math.round(sy), 14, 12);
+        ctx.fillStyle = 'rgba(42,29,23,0.45)';
+        ctx.fillRect(Math.round(sx + 2), Math.round(sy + 3), 10, 2);
+        ctx.fillRect(Math.round(sx + 2), Math.round(sy + 7), 7, 2);
+      }
+
+      const pulse = Math.sin(elapsedSec * 3.2) * 3;
+      const label = `📋 群友大榜单 · ${boardPosts.length} 条（点击放东西）`;
+      ctx.font = 'bold 12px -apple-system, "PingFang SC", sans-serif';
+      const tw = ctx.measureText(label).width;
+      const bx = Math.round(ba.x - tw / 2 - 12);
+      const by = Math.round(ba.y - 108 + pulse);
+      ctx.fillStyle = 'rgba(28, 18, 22, 0.92)';
+      ctx.strokeStyle = '#f3bd68';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw + 24, 26, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffe5b4';
+      ctx.fillText(label, bx + 12, by + 17);
+      ctx.restore();
+    }
+
+    function drawMinimap(scene) {
+      const mw = miniCanvas.width, mh = miniCanvas.height;
+      mctx.clearRect(0, 0, mw, mh);
+      const bgImg = ensureImage(scene.src);
+      if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+        mctx.drawImage(bgImg, 0, 0, mw, mh);
+      } else {
+        mctx.fillStyle = '#241e2c';
+        mctx.fillRect(0, 0, mw, mh);
+      }
+      for (const v of residents) {
+        mctx.fillStyle = v.color || '#f3bd68';
+        mctx.beginPath();
+        mctx.arc((v.x / scene.width) * mw, (v.y / scene.height) * mh, 2.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+      if (scene.boardAnchor) {
+        mctx.fillStyle = '#ff6b4a';
+        mctx.fillRect((scene.boardAnchor.x / scene.width) * mw - 3, (scene.boardAnchor.y / scene.height) * mh - 3, 6, 6);
+      }
+      const wrap = document.getElementById('stageWrap');
+      const vw = wrap.clientWidth, vh = wrap.clientHeight;
+      const viewFracW = Math.min(1, vw / lastRenderedW);
+      const viewFracH = Math.min(1, vh / lastRenderedH);
+      const centerFracX = 0.5 - panX / lastRenderedW;
+      const centerFracY = 0.5 - panY / lastRenderedH;
+      const rx = (centerFracX - viewFracW / 2) * mw;
+      const ry = (centerFracY - viewFracH / 2) * mh;
+      mctx.strokeStyle = '#f3bd68';
+      mctx.lineWidth = 1.8;
+      mctx.strokeRect(rx, ry, viewFracW * mw, viewFracH * mh);
+
+      const centerWorldX = centerFracX * scene.width;
+      const z = runtime.zones.queryPoint(centerWorldX, scene.height / 2);
+      document.getElementById('minimapZoneLabel').textContent = z ? z.label : scene.name;
+    }
+
+    function drawBubble(x, y, text, maxWorldW) {
       ctx.save();
       ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
-      const padX = 9, maxW = 185;
+      const padX = 9, maxW = 190;
       const lines = [];
       let line = '';
       for (const ch of text) {
@@ -1055,7 +1463,7 @@
       if (line) lines.push(line);
       const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
       const h = lines.length * 16 + 10;
-      const bx = Math.max(8, Math.min(1344 - w - 8, Math.round(x - w / 2)));
+      const bx = Math.max(8, Math.min(maxWorldW - w - 8, Math.round(x - w / 2)));
       const by = Math.max(8, Math.round(y - h - 10));
       ctx.fillStyle = 'rgba(253,248,238,0.96)';
       ctx.strokeStyle = '#2b1d20';
@@ -1066,21 +1474,25 @@
       ctx.restore();
     }
 
+    const PETALS = Array.from({ length: 28 }, () => ({
+      x: Math.random() * 2688, y: Math.random() * 756,
+      vx: 10 + Math.random() * 12, vy: 6 + Math.random() * 9, phase: Math.random() * 6
+    }));
+
     function renderFrame(elapsedSec, dt) {
       const scene = getScene();
-      ctx.clearRect(0, 0, 1344, 756);
+      ctx.clearRect(0, 0, scene.width, scene.height);
 
       const bgImg = ensureImage(scene.src);
       if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-        ctx.drawImage(bgImg, 0, 0, 1344, 756);
+        ctx.drawImage(bgImg, 0, 0, scene.width, scene.height);
       } else {
         ctx.fillStyle = '#241e2c';
-        ctx.fillRect(0, 0, 1344, 756);
+        ctx.fillRect(0, 0, scene.width, scene.height);
       }
 
-      if (scene.hasWater) drawSteppedWater(elapsedSec);
+      drawLiveBoardOverlay(scene, elapsedSec);
 
-      // Walk Nav Overlay (shown when toggled OR in Edit Mode)
       if (showWalkNav || editorMode === 'edit') {
         ctx.save();
         ctx.strokeStyle = editorMode === 'edit' ? 'rgba(91,168,217,0.8)' : 'rgba(105,201,141,0.75)';
@@ -1105,7 +1517,6 @@
         ctx.restore();
       }
 
-      // Unified 2.5D Y-Sort Queue
       const renderables = [];
       for (const p of scene.props) renderables.push({ kind: 'prop', y: p.y, data: p });
       for (const v of residents) renderables.push({ kind: 'villager', y: v.y, data: v });
@@ -1121,22 +1532,17 @@
           const dh = Math.round(img.height * p.scale);
           const dx = Math.round(p.x - dw / 2);
           const dy = Math.round(p.y - dh + 6);
-
           ctx.fillStyle = 'rgba(35,22,42,0.22)';
           ctx.beginPath();
           ctx.ellipse(p.x, p.y - 2, dw * 0.34, Math.max(5, dh * 0.11), 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.drawImage(img, dx, dy, dw, dh);
-
           if (selected?.kind === 'prop' && selected.id === p.uid) {
             ctx.save();
             ctx.strokeStyle = '#5ba8d9';
             ctx.lineWidth = 2;
             ctx.setLineDash([5, 3]);
             ctx.strokeRect(dx - 2, dy - 2, dw + 4, dh + 4);
-            ctx.setLineDash([]);
-            ctx.fillStyle = '#f3bd68';
-            ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
         } else {
@@ -1153,13 +1559,8 @@
             ctx.strokeStyle = editorMode === 'edit' ? '#5ba8d9' : '#f3bd68';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.ellipse(v.x, v.y, 20, 9, 0, 0, Math.PI * 2); ctx.stroke();
-            if (editorMode === 'edit') {
-              ctx.setLineDash([4, 3]);
-              ctx.strokeRect(Math.round(v.x - drawW/2 - 3), Math.round(v.y - drawH + 1), drawW + 6, drawH + 5);
-            }
             ctx.restore();
           }
-
           ctx.fillStyle = 'rgba(36,25,48,0.34)';
           ctx.beginPath(); ctx.ellipse(v.x, v.y, 15, 6.5, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1171,7 +1572,6 @@
             ctx.restore();
           }
 
-          // Nameplate
           ctx.save();
           ctx.font = 'bold 11px -apple-system, "PingFang SC", sans-serif';
           const tw = ctx.measureText(v.name).width;
@@ -1188,11 +1588,11 @@
 
       if (editorMode === 'play') {
         for (const v of residents) {
-          if (v.bubbleTimer > 0 && v.bubble) drawBubble(v.x, v.y - Math.round(70 * (v.scale || 1)), v.bubble);
+          if (v.bubbleTimer > 0 && v.bubble) drawBubble(v.x, v.y - Math.round(70 * (v.scale || 1)), v.bubble, scene.width);
         }
         for (const p of PETALS) {
-          p.x = (p.x + p.vx * dt) % 1344;
-          p.y = (p.y + p.vy * dt + Math.sin(p.phase + p.x * 0.02) * 0.3) % 756;
+          p.x = (p.x + p.vx * dt) % scene.width;
+          p.y = (p.y + p.vy * dt + Math.sin(p.phase + p.x * 0.02) * 0.3) % scene.height;
           ctx.fillStyle = '#f8b9cb';
           ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 2);
         }
@@ -1200,10 +1600,10 @@
 
       if (timeMode === 1) {
         ctx.fillStyle = 'rgba(218,108,62,0.16)';
-        ctx.fillRect(0, 0, 1344, 756);
+        ctx.fillRect(0, 0, scene.width, scene.height);
       } else if (timeMode === 2) {
         ctx.fillStyle = 'rgba(22,24,58,0.42)';
-        ctx.fillRect(0, 0, 1344, 756);
+        ctx.fillRect(0, 0, scene.width, scene.height);
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         for (const [lx, ly] of scene.lanterns || []) {
@@ -1216,18 +1616,21 @@
         }
         ctx.restore();
       }
+
+      drawMinimap(scene);
     }
 
     // =========================================================================
-    // 6. Left Dock UI: Character Repo / Background Repo / Props Repo
+    // 6. Left Dock: Character Repo (with Forge!), Background Repo, Props Repo (with Forge!)
     // =========================================================================
     function renderLeftDock() {
       const box = document.getElementById('leftBody');
       if (leftTab === 'chars') {
         box.innerHTML = `
+          <button class="btn-forge" id="btnOpenAvatarForge">✨ 捏一个新角色（存入仓库）</button>
           <div class="repo-header">
             <span>共 ${characterRepo.length} 个角色模板</span>
-            <button class="btn-mini" id="btnUploadChar">+ 导入角色 PNG</button>
+            <button class="btn-mini" id="btnUploadChar">+ 导入 PNG</button>
           </div>
           <div class="repo-grid">
             ${characterRepo.map(c => `
@@ -1243,8 +1646,8 @@
       } else if (leftTab === 'bgs') {
         box.innerHTML = `
           <div class="repo-header">
-            <span>共 ${backgroundRepo.length} 个场景背景</span>
-            <button class="btn-mini" id="btnUploadBg">+ 导入背景图</button>
+            <span>共 ${backgroundRepo.length} 个场景地图</span>
+            <button class="btn-mini" id="btnUploadBg">+ 导入背景</button>
           </div>
           ${backgroundRepo.map(b => `
             <div class="bg-card ${b.id === activeBgId ? 'active' : ''}" data-switch-bg="${b.id}">
@@ -1263,16 +1666,17 @@
         `;
       } else {
         box.innerHTML = `
+          <button class="btn-forge" id="btnOpenPropForge">🪑 捏桌子 / 家具（存入仓库）</button>
           <div class="repo-header">
-            <span>共 ${propRepo.length} 个 2.5D 透明道具</span>
-            <button class="btn-mini" id="btnUploadProp">+ 导入道具 PNG</button>
+            <span>共 ${propRepo.length} 个 2.5D 道具</span>
+            <button class="btn-mini" id="btnUploadProp">+ 导入 PNG</button>
           </div>
           <div class="repo-grid">
             ${propRepo.map(p => `
               <div class="asset-card">
                 <div class="asset-thumb"><img src="${p.src}" alt="${p.label}" /></div>
                 <div class="asset-title">${p.label}</div>
-                <button class="btn-block" data-place-prop="${p.id}">+ 放置到场景</button>
+                <button class="btn-block" data-place-prop="${p.id}">+ 摆进场景</button>
               </div>
             `).join('')}
           </div>
@@ -1288,116 +1692,411 @@
       renderLeftDock();
     });
 
+    function spawnVillagerFromRepo(repoId, customName, customRole) {
+      const tmpl = characterRepo.find(c => c.id === repoId);
+      if (!tmpl) return;
+      const scene = getScene();
+      const keys = Object.keys(scene.nodes);
+      const startKey = keys[Math.floor(Math.random() * keys.length)];
+      const v = makeVillager({
+        id: 'v_' + Date.now(),
+        name: customName || `${tmpl.name}`,
+        role: customRole || tmpl.defaultRole,
+        repoId: tmpl.id,
+        color: tmpl.color || '#f3bd68',
+        homeNode: startKey,
+        bio: `来自角色仓库的新村民（${tmpl.name}）。`
+      });
+      residents.push(v);
+      selected = { kind: 'villager', id: v.id };
+      rightTab = 'inspector';
+      syncRightTabs();
+      document.getElementById('popCount').textContent = residents.length;
+      runtime.bus.emit('resident:claimed', { id: v.id, name: v.name, repoId: tmpl.id });
+      addLog(`<strong>角色仓库</strong>：新村民 <strong>${v.name}</strong> 已入驻村落！`);
+      renderRightDock();
+      focusWorldX(v.x);
+    }
+
+    function placePropFromRepo(repoId) {
+      const tmpl = propRepo.find(p => p.id === repoId);
+      if (!tmpl) return;
+      const scene = getScene();
+      const centerWorldX = Math.round((0.5 - panX / lastRenderedW) * scene.width);
+      const item = {
+        uid: 'p_' + Date.now(),
+        repoId: tmpl.id,
+        label: tmpl.label,
+        x: Math.max(80, Math.min(scene.width - 80, centerWorldX)),
+        y: 430,
+        scale: tmpl.defaultScale || 0.85
+      };
+      scene.props.push(item);
+      setMode('edit');
+      selected = { kind: 'prop', id: item.uid };
+      rightTab = 'inspector';
+      syncRightTabs();
+      runtime.bus.emit('prop:placed', { uid: item.uid, label: item.label, x: item.x, y: item.y });
+      addLog(`<strong>道具仓库</strong>：已摆放「${tmpl.label}」，可直接拖拽微调位置。`);
+      renderRightDock();
+    }
+
     document.getElementById('leftBody').addEventListener('click', (e) => {
+      if (e.target.id === 'btnOpenAvatarForge') { openAvatarForge(); return; }
+      if (e.target.id === 'btnOpenPropForge') { openPropForge(); return; }
       if (e.target.id === 'btnUploadChar') { document.getElementById('uploadCharInput').click(); return; }
       if (e.target.id === 'btnUploadBg') { document.getElementById('uploadBgInput').click(); return; }
       if (e.target.id === 'btnUploadProp') { document.getElementById('uploadPropInput').click(); return; }
 
       const spawnBtn = e.target.closest('button[data-spawn-char]');
-      if (spawnBtn) {
-        const tmpl = characterRepo.find(c => c.id === spawnBtn.dataset.spawnChar);
-        if (!tmpl) return;
-        const scene = getScene();
-        const keys = Object.keys(scene.nodes);
-        const startKey = keys[Math.floor(Math.random() * keys.length)];
-        const v = makeVillager({
-          id: 'v_' + Date.now(),
-          name: `${tmpl.name}·分身`,
-          role: tmpl.defaultRole,
-          repoId: tmpl.id,
-          color: tmpl.color,
-          homeNode: startKey,
-          bio: `从角色仓库投放的新村民（模板：${tmpl.name}）。`
-        });
-        residents.push(v);
-        selected = { kind: 'villager', id: v.id };
-        rightTab = 'inspector';
-        syncRightTabs();
-        document.getElementById('popCount').textContent = residents.length;
-        addLog(`<strong>角色仓库</strong>：新村民 <strong>${v.name}</strong> 已空降进村！`);
-        renderRightDock();
-        return;
-      }
+      if (spawnBtn) { spawnVillagerFromRepo(spawnBtn.dataset.spawnChar); return; }
 
       const bgCard = e.target.closest('[data-switch-bg]');
       if (bgCard) {
         activeBgId = bgCard.dataset.switchBg;
         const scene = getScene();
         document.getElementById('sceneLabel').textContent = scene.name;
+        registerSceneZones(scene);
         relocateResidentsToScene(scene);
-        addLog(`<strong>背景仓库</strong>：已切换场景至「${scene.name}」。`);
+        panX = 0; panY = 0; viewScale = 1;
+        fitCanvas();
         renderLeftDock();
         renderRightDock();
+        addLog(`<strong>背景仓库</strong>：已切换至「${scene.name}」。`);
         return;
       }
 
       const propBtn = e.target.closest('button[data-place-prop]');
-      if (propBtn) {
-        const tmpl = propRepo.find(p => p.id === propBtn.dataset.placeProp);
-        if (!tmpl) return;
-        const scene = getScene();
-        const item = { uid: 'p_' + Date.now(), repoId: tmpl.id, label: tmpl.label, x: 672, y: 430, scale: tmpl.defaultScale || 0.75 };
-        scene.props.push(item);
-        setMode('edit');
-        selected = { kind: 'prop', id: item.uid };
-        rightTab = 'inspector';
-        syncRightTabs();
-        addLog(`<strong>道具仓库</strong>：已在场景放置「${tmpl.label}」，可直接拖拽调整位置。`);
-        renderRightDock();
-      }
+      if (propBtn) { placePropFromRepo(propBtn.dataset.placeProp); }
     });
 
-    // File upload handlers for all 3 repositories
     function bindImageUpload(inputId, onLoaded) {
       document.getElementById(inputId).addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          const baseName = file.name.replace(/\.[^.]+$/, '');
-          onLoaded(baseName, reader.result);
+          onLoaded(file.name.replace(/\.[^.]+$/, ''), reader.result);
           e.target.value = '';
         };
         reader.readAsDataURL(file);
       });
     }
     bindImageUpload('uploadCharInput', (name, dataUrl) => {
-      const id = 'char_' + Date.now();
+      const obj = { id: 'char_' + Date.now(), name, defaultRole: '导入群友角色', src: dataUrl, color: '#f3bd68' };
       ensureImage(dataUrl);
-      characterRepo.push({ id, name, defaultRole: '自定义群友角色', src: dataUrl, color: '#f3bd68' });
+      characterRepo.unshift(obj);
+      persistCustomChar(obj);
       renderLeftDock();
-      addLog(`<strong>角色仓库</strong>：已导入新角色素材「${name}」。`);
+      addLog(`<strong>角色仓库</strong>：已导入「${name}」。`);
     });
     bindImageUpload('uploadBgInput', (name, dataUrl) => {
       const id = 'bg_' + Date.now();
       ensureImage(dataUrl);
       backgroundRepo.push({
-        id, name, sub: '自定义导入场景 · 1344×756', src: dataUrl, hasWater: false, lanterns: [],
-        nodes: {
-          n1: { x: 480, y: 420, label: '路点 1' },
-          n2: { x: 672, y: 420, label: '中心路点' },
-          n3: { x: 860, y: 420, label: '路点 3' }
-        },
-        edges: [['n1','n2'],['n2','n3']],
-        props: []
+        id, name, sub: '自定义导入场景 · 1344×756', src: dataUrl, width: 1344, height: 756,
+        hasWater: false, lanterns: [], boardAnchor: null, staticObstacles: [],
+        nodes: { n1: { x: 450, y: 420, label: '路点 1' }, n2: { x: 672, y: 420, label: '中心' }, n3: { x: 900, y: 420, label: '路点 3' } },
+        edges: [['n1','n2'],['n2','n3']], props: []
       });
       activeBgId = id;
-      document.getElementById('sceneLabel').textContent = name;
+      registerSceneZones(getScene());
       relocateResidentsToScene(getScene());
-      setMode('edit');
+      fitCanvas();
       renderLeftDock();
-      addLog(`<strong>背景仓库</strong>：已导入并切换至新背景「${name}」，可在编辑模式拖拽或新增路点。`);
     });
     bindImageUpload('uploadPropInput', (name, dataUrl) => {
-      const id = 'prop_' + Date.now();
+      const obj = { id: 'prop_' + Date.now(), label: name, src: dataUrl, defaultScale: 0.78, rx: 32, ry: 16 };
       ensureImage(dataUrl);
-      propRepo.push({ id, label: name, src: dataUrl, defaultScale: 0.75 });
+      propRepo.unshift(obj);
+      persistCustomProp(obj);
       renderLeftDock();
-      addLog(`<strong>道具仓库</strong>：已导入新道具素材「${name}」。`);
+      addLog(`<strong>道具仓库</strong>：已导入「${name}」。`);
     });
 
     // =========================================================================
-    // 7. Right Dock UI: Inspector / Residents / Logs (Zero-Flicker!)
+    // 7. Pixel Avatar Forge & Prop/Furniture Forge Logic
+    // =========================================================================
+    const avatarRecipe = {
+      skin: 'ivory', hairStyle: 'ponytail', hairColor: 'ink',
+      outfit: 'swordsman', outfitColor: 'vermilion', faceAcc: 'none', heldItem: 'sword'
+    };
+    const propRecipe = {
+      baseType: 'round_table', material: 'cedar', topItem: 'tea', decor: 'lantern'
+    };
+
+    function renderForgeChips(containerEl, sections, recipeObj, onUpdate) {
+      containerEl.innerHTML = sections.map(sec => `
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">${sec.title}</div>
+          <div class="chip-group">
+            ${sec.items.map(it => `
+              <button class="opt-chip ${recipeObj[sec.key] === it.id ? 'active' : ''}" data-fkey="${sec.key}" data-fval="${it.id}">
+                ${it.base || it.top ? `<span class="swatch" style="background:${it.base || it.top}"></span>` : ''}
+                ${it.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      containerEl.querySelectorAll('.opt-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recipeObj[btn.dataset.fkey] = btn.dataset.fval;
+          renderForgeChips(containerEl, sections, recipeObj, onUpdate);
+          onUpdate();
+        });
+      });
+    }
+
+    function updateAvatarPreview() {
+      const res = window.PixelForge.renderAvatar(avatarRecipe);
+      document.getElementById('avatarPreviewImg').src = res.dataUrl;
+      return res;
+    }
+
+    function openAvatarForge() {
+      const O = window.PixelForge.AVATAR_OPTIONS;
+      renderForgeChips(document.getElementById('avatarForgeControls'), [
+        { title: '肤色', key: 'skin', items: O.skins },
+        { title: '发型 / 帽子', key: 'hairStyle', items: O.hairStyles },
+        { title: '发色', key: 'hairColor', items: O.hairColors },
+        { title: '服装款式', key: 'outfit', items: O.outfits },
+        { title: '服装主色', key: 'outfitColor', items: O.outfitColors },
+        { title: '脸部配饰', key: 'faceAcc', items: O.faceAccs },
+        { title: '手持道具', key: 'heldItem', items: O.heldItems }
+      ], avatarRecipe, updateAvatarPreview);
+      updateAvatarPreview();
+      document.getElementById('avatarForgeModal').classList.add('open');
+    }
+
+    document.getElementById('btnRandomAvatar').addEventListener('click', () => {
+      const O = window.PixelForge.AVATAR_OPTIONS;
+      const pickR = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+      avatarRecipe.skin = pickR(O.skins);
+      avatarRecipe.hairStyle = pickR(O.hairStyles);
+      avatarRecipe.hairColor = pickR(O.hairColors);
+      avatarRecipe.outfit = pickR(O.outfits);
+      avatarRecipe.outfitColor = pickR(O.outfitColors);
+      avatarRecipe.faceAcc = pickR(O.faceAccs);
+      avatarRecipe.heldItem = pickR(O.heldItems);
+      openAvatarForge();
+    });
+
+    function commitForgedAvatar(andSpawn) {
+      const rendered = updateAvatarPreview();
+      const name = document.getElementById('forgeCharName').value.trim() || '新群友';
+      const role = document.getElementById('forgeCharRole').value.trim() || '群友居民';
+      const outfitObj = window.PixelForge.AVATAR_OPTIONS.outfitColors.find(x => x.id === avatarRecipe.outfitColor);
+      const item = {
+        id: 'forge_char_' + Date.now(),
+        name,
+        defaultRole: role,
+        src: rendered.dataUrl,
+        color: outfitObj?.base || '#f3bd68',
+        recipe: { ...avatarRecipe }
+      };
+      ensureImage(item.src);
+      characterRepo.unshift(item);
+      persistCustomChar(item);
+      leftTab = 'chars';
+      document.querySelectorAll('#leftTabs button').forEach(b => b.classList.toggle('active', b.dataset.ltab === 'chars'));
+      renderLeftDock();
+      runtime.bus.emit('asset:created', { kind: 'char', id: item.id, name });
+      document.getElementById('avatarForgeModal').classList.remove('open');
+      if (andSpawn) spawnVillagerFromRepo(item.id, name, role);
+      else addLog(`<strong>捏脸工坊</strong>：新角色「${name}」已存入左侧角色仓库！`);
+    }
+    document.getElementById('btnSaveAvatarAndSpawn').addEventListener('click', () => commitForgedAvatar(true));
+    document.getElementById('btnSaveAvatarOnly').addEventListener('click', () => commitForgedAvatar(false));
+
+    function updatePropPreview() {
+      const res = window.PixelForge.renderProp(propRecipe);
+      document.getElementById('propPreviewImg').src = res.dataUrl;
+      return res;
+    }
+
+    function openPropForge() {
+      const O = window.PixelForge.PROP_OPTIONS;
+      renderForgeChips(document.getElementById('propForgeControls'), [
+        { title: '家具 / 桌子造型', key: 'baseType', items: O.baseTypes },
+        { title: '材质与色系', key: 'material', items: O.materials },
+        { title: '桌面摆件', key: 'topItem', items: O.topItems },
+        { title: '装饰氛围', key: 'decor', items: O.decors }
+      ], propRecipe, updatePropPreview);
+      updatePropPreview();
+      document.getElementById('propForgeModal').classList.add('open');
+    }
+
+    document.getElementById('btnRandomProp').addEventListener('click', () => {
+      const O = window.PixelForge.PROP_OPTIONS;
+      const pickR = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+      propRecipe.baseType = pickR(O.baseTypes);
+      propRecipe.material = pickR(O.materials);
+      propRecipe.topItem = pickR(O.topItems);
+      propRecipe.decor = pickR(O.decors);
+      openPropForge();
+    });
+
+    function commitForgedProp(andPlace) {
+      const rendered = updatePropPreview();
+      const label = document.getElementById('forgePropLabel').value.trim() || '自制像素桌子';
+      const item = {
+        id: 'forge_prop_' + Date.now(),
+        label,
+        src: rendered.dataUrl,
+        defaultScale: 0.92,
+        rx: rendered.rx,
+        ry: rendered.ry,
+        recipe: { ...propRecipe }
+      };
+      ensureImage(item.src);
+      propRepo.unshift(item);
+      persistCustomProp(item);
+      leftTab = 'props';
+      document.querySelectorAll('#leftTabs button').forEach(b => b.classList.toggle('active', b.dataset.ltab === 'props'));
+      renderLeftDock();
+      runtime.bus.emit('asset:created', { kind: 'prop', id: item.id, label });
+      document.getElementById('propForgeModal').classList.remove('open');
+      if (andPlace) placePropFromRepo(item.id);
+      else addLog(`<strong>家具工坊</strong>：新家具「${label}」已存入左侧道具仓库！`);
+    }
+    document.getElementById('btnSavePropAndPlace').addEventListener('click', () => commitForgedProp(true));
+    document.getElementById('btnSavePropOnly').addEventListener('click', () => commitForgedProp(false));
+
+    // =========================================================================
+    // 8. Giant Community Board Modal (大榜单)
+    // =========================================================================
+    const CAT_LABELS = { project: '🚀 秀作品', bounty: '📢 悬赏招人', gallery: '🖼️ 贴图墙', note: '💬 留言签到' };
+    let pendingPostImg = '';
+
+    document.getElementById('postImageInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) { pendingPostImg = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => { pendingPostImg = reader.result; };
+      reader.readAsDataURL(f);
+    });
+
+    function updateBoardCount() {
+      document.getElementById('boardCountTop').textContent = boardPosts.length;
+    }
+
+    function renderBoardPosts() {
+      updateBoardCount();
+      const listEl = document.getElementById('boardPostsList');
+      const filtered = boardFilter === 'all' ? boardPosts : boardPosts.filter(p => p.category === boardFilter);
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:16px;text-align:center;">这个分类还没有贴纸，快来占第一个坑！</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(p => `
+        <div class="post-card">
+          <div class="post-head">
+            <div class="post-author">
+              <div class="post-avatar"><img src="${p.avatarSrc || characterRepo[0].src}" alt="${p.author}" /></div>
+              <div>
+                <div style="font-size:12px;font-weight:700;">${p.author}</div>
+                <div style="font-size:10px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('zh-CN', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })}</div>
+              </div>
+            </div>
+            <span class="tag-badge">${CAT_LABELS[p.category] || '📌 贴纸'}</span>
+          </div>
+          <div class="post-title">${p.title}</div>
+          ${p.body ? `<div class="post-body">${p.body}</div>` : ''}
+          ${p.imageData ? `<img class="post-img" src="${p.imageData}" alt="贴图" />` : ''}
+          ${p.link ? `<a class="post-link" href="${p.link}" target="_blank" rel="noopener">🔗 ${p.link}</a>` : ''}
+          <div class="post-actions">
+            <button class="btn-mini" data-like-post="${p.id}">👍 插眼/赞 (${p.likes || 0})</button>
+            <button class="btn-mini" data-reply-post="${p.id}">💬 回复 (${(p.comments || []).length})</button>
+          </div>
+          ${(p.comments && p.comments.length) ? `
+            <div class="comment-list">
+              ${p.comments.map(c => `<div class="comment-item"><strong>${c.author}</strong>：${c.text}</div>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-like-post]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const post = boardPosts.find(x => x.id === btn.dataset.likePost);
+          if (!post) return;
+          post.likes = (post.likes || 0) + 1;
+          runtime.bus.emit('board:liked', { id: post.id, likes: post.likes });
+          runtime.sync.post('/board/like', { id: post.id });
+          saveLocalSnapshot();
+          renderBoardPosts();
+        });
+      });
+
+      listEl.querySelectorAll('[data-reply-post]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const post = boardPosts.find(x => x.id === btn.dataset.replyPost);
+          if (!post) return;
+          const activeV = residents.find(r => r.id === selected?.id);
+          const text = prompt(`回复「${post.title}」：`);
+          if (!text || !text.trim()) return;
+          const author = activeV?.name || '路过群友';
+          post.comments = post.comments || [];
+          post.comments.push({ author, text: text.trim(), ts: Date.now() });
+          runtime.sync.post('/board/comment', { id: post.id, author, text: text.trim() });
+          saveLocalSnapshot();
+          renderBoardPosts();
+        });
+      });
+    }
+
+    function openBoardModal() {
+      const activeV = residents.find(r => r.id === selected?.id) || residents[0];
+      if (activeV && !document.getElementById('postAuthor').value) {
+        document.getElementById('postAuthor').value = activeV.name;
+      }
+      renderBoardPosts();
+      document.getElementById('boardModal').classList.add('open');
+    }
+
+    document.getElementById('boardFilterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bcat]');
+      if (!btn) return;
+      boardFilter = btn.dataset.bcat;
+      document.querySelectorAll('#boardFilterTabs .opt-chip').forEach(b => b.classList.toggle('active', b === btn));
+      renderBoardPosts();
+    });
+
+    document.getElementById('btnSubmitPost').addEventListener('click', () => {
+      const title = document.getElementById('postTitle').value.trim();
+      const body = document.getElementById('postBody').value.trim();
+      if (!title && !body) { alert('至少填个标题或内容吧~'); return; }
+      const activeV = residents.find(r => r.id === selected?.id) || residents[0];
+      const repo = characterRepo.find(c => c.id === activeV?.repoId) || characterRepo[0];
+      const post = {
+        id: 'post_' + Date.now(),
+        category: document.getElementById('postCat').value,
+        title: title || '群友随手贴',
+        body,
+        link: document.getElementById('postLink').value.trim(),
+        author: document.getElementById('postAuthor').value.trim() || activeV?.name || '神秘群友',
+        avatarSrc: repo?.src || '',
+        imageData: pendingPostImg,
+        likes: 1,
+        comments: [],
+        createdAt: Date.now()
+      };
+      boardPosts.unshift(post);
+      runtime.bus.emit('board:posted', { id: post.id, title: post.title, author: post.author, authorId: activeV?.id });
+      runtime.sync.post('/board', post);
+      saveLocalSnapshot();
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postBody').value = '';
+      document.getElementById('postLink').value = '';
+      document.getElementById('postImageInput').value = '';
+      pendingPostImg = '';
+      renderBoardPosts();
+      addLog(`<strong>大榜单</strong>：<strong>${post.author}</strong> 贴了新卡片「${post.title}」（+15铜钱）`);
+    });
+
+    // =========================================================================
+    // 9. Right Dock: Inspector / Residents / Primitives / Logs
     // =========================================================================
     function syncRightTabs() {
       document.querySelectorAll('#rightTabs button').forEach(b => b.classList.toggle('active', b.dataset.rtab === rightTab));
@@ -1410,9 +2109,11 @@
       if (rightTab === 'inspector') {
         if (selected?.kind === 'villager') {
           const v = residents.find(r => r.id === selected.id);
-          if (!v) { box.innerHTML = '<div style="font-size:12px;color:var(--muted);">点击画布中的村民或道具查看属性。</div>'; return; }
+          if (!v) { box.innerHTML = '<div style="font-size:12px;color:var(--muted);">点击村民或道具查看属性。</div>'; return; }
           const repo = characterRepo.find(c => c.id === v.repoId) || characterRepo[0];
-          const destKeys = Object.keys(scene.nodes).slice(0, 4);
+          const wallet = runtime.economy.ensureWallet(v.id);
+          const destKeys = ['inn_yard', 'east_center', 'board_front', 'garden_lane'].filter(k => scene.nodes[k]);
+          const fallbackKeys = destKeys.length ? destKeys : Object.keys(scene.nodes).slice(0, 4);
           box.innerHTML = `
             <div class="inspector-box">
               <div class="inspector-head">
@@ -1422,6 +2123,11 @@
                   <div style="font-size:11px;color:var(--accent);" data-live-status="${v.id}">${v.stateText}</div>
                 </div>
               </div>
+              <div class="stat-row">
+                <div class="stat-pill"><div class="val">${wallet.coins}</div><div class="lbl">铜钱</div></div>
+                <div class="stat-pill"><div class="val">${wallet.stamina}</div><div class="lbl">体力</div></div>
+                <div class="stat-pill"><div class="val">${wallet.reputation}</div><div class="lbl">声望</div></div>
+              </div>
               <label class="field">角色名称<input id="insVName" value="${v.name}" /></label>
               <label class="field">身份职业<input id="insVRole" value="${v.role}" /></label>
               <label class="field">外观模板（来自角色仓库）
@@ -1429,18 +2135,12 @@
                   ${characterRepo.map(c => `<option value="${c.id}" ${c.id === v.repoId ? 'selected' : ''}>${c.name} (${c.defaultRole})</option>`).join('')}
                 </select>
               </label>
-              <div class="row-2">
-                <label class="field">缩放比例 (${(v.scale || 1).toFixed(2)}×)
-                  <input id="insVScale" type="range" min="0.6" max="1.5" step="0.05" value="${v.scale || 1}" />
-                </label>
-                <label class="field">坐标 (X, Y)
-                  <input id="insVPos" value="${Math.round(v.x)}, ${Math.round(v.y)}" readonly />
-                </label>
-              </div>
-              <label class="field">角色简介<textarea id="insVBio" rows="2">${v.bio}</textarea></label>
+              <label class="field">缩放比例 (${(v.scale || 1).toFixed(2)}×)
+                <input id="insVScale" type="range" min="0.6" max="1.5" step="0.05" value="${v.scale || 1}" />
+              </label>
               <div style="font-size:11px;color:var(--muted);">快捷指派目的地</div>
               <div class="cmd-grid">
-                ${destKeys.map(k => `<button class="cmd-btn" data-go-node="${k}">📍 ${scene.nodes[k].label}</button>`).join('')}
+                ${fallbackKeys.map(k => `<button class="cmd-btn" data-go-node="${k}">📍 ${scene.nodes[k].label}</button>`).join('')}
               </div>
               <button class="btn-danger" id="btnDelVillager">移除该村民</button>
             </div>
@@ -1449,7 +2149,6 @@
           document.getElementById('insVRole').addEventListener('input', e => { v.role = e.target.value; });
           document.getElementById('insVRepo').addEventListener('change', e => { v.repoId = e.target.value; renderRightDock(); });
           document.getElementById('insVScale').addEventListener('input', e => { v.scale = parseFloat(e.target.value); });
-          document.getElementById('insVBio').addEventListener('input', e => { v.bio = e.target.value; });
           document.getElementById('btnDelVillager').addEventListener('click', () => {
             residents = residents.filter(r => r.id !== v.id);
             selected = residents[0] ? { kind: 'villager', id: residents[0].id } : null;
@@ -1474,7 +2173,7 @@
                 <div class="inspector-avatar"><img src="${repo?.src || ''}" alt="${p.label}" /></div>
                 <div>
                   <div style="font-size:13px;font-weight:700;">${p.label}</div>
-                  <div style="font-size:11px;color:var(--blue);">2.5D 前景/场景贴片</div>
+                  <div style="font-size:11px;color:var(--blue);">2.5D 实体道具（防穿模已开启）</div>
                 </div>
               </div>
               <label class="field">道具名称<input id="insPLabel" value="${p.label}" /></label>
@@ -1483,7 +2182,7 @@
               </label>
               <div class="row-2">
                 <label class="field">锚点 X<input id="insPX" type="number" value="${Math.round(p.x)}" /></label>
-                <label class="field">锚点 Y (Y-Sort)<input id="insPY" type="number" value="${Math.round(p.y)}" /></label>
+                <label class="field">锚点 Y<input id="insPY" type="number" value="${Math.round(p.y)}" /></label>
               </div>
               <button class="btn-danger" id="btnDelProp">删除该道具</button>
             </div>
@@ -1498,7 +2197,7 @@
             renderRightDock();
           });
         } else {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);line-height:1.6;">在画布中点击任意<strong>村民</strong>或<strong>2.5D 道具</strong>，即可在此检视并微调属性；切换到「🛠️ 场景编辑」可直接拖拽位置。</div>';
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);line-height:1.6;">点击任意村民、道具或东区巨型榜单进行操作。</div>';
         }
       } else if (rightTab === 'residents') {
         box.innerHTML = residents.map(v => {
@@ -1516,12 +2215,38 @@
         }).join('');
         box.querySelectorAll('[data-pick-v]').forEach(el => {
           el.addEventListener('click', () => {
+            const v = residents.find(r => r.id === el.dataset.pickV);
             selected = { kind: 'villager', id: el.dataset.pickV };
             rightTab = 'inspector';
             syncRightTabs();
             renderRightDock();
+            if (v) focusWorldX(v.x);
           });
         });
+      } else if (rightTab === 'primitives') {
+        const recentEvents = runtime.bus.history(12);
+        const affEntries = Array.from(runtime.economy.affinities.entries());
+        box.innerHTML = `
+          <div class="inspector-box">
+            <div style="font-size:12px;font-weight:700;color:var(--accent);">🧩 游戏性原语状态 (Story-Ready)</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5;">
+              同步层：<strong>${runtime.sync.mode === 'remote' ? '🌐 SQLite 云端共享' : '💾 LocalStorage 离线'}</strong><br/>
+              时辰阶段：<strong>${runtime.clock.getPhase().label}</strong> (${runtime.clock.formatTime()})<br/>
+              已注册空间分区：<strong>${runtime.zones.zones.length}</strong> 个 · 规则引擎：<strong>${runtime.rules.rules.length}</strong> 条
+            </div>
+          </div>
+          <div class="inspector-box">
+            <div style="font-size:12px;font-weight:700;color:var(--green);">💞 人物好感度图 (AffinityGraph)</div>
+            ${affEntries.length ? affEntries.map(([k, val]) => `<div style="font-size:11px;">${k.replace('::', ' ↔ ')}：<strong>${val}</strong></div>`).join('') : '<div style="font-size:11px;color:var(--muted);">村民偶遇聊天后会自动累积好感度</div>'}
+          </div>
+          <div style="font-size:11px;color:var(--muted);">实时原语事件总线 (EventBus)</div>
+          ${recentEvents.map(ev => `
+            <div class="log-item">
+              <div class="log-time">${ev.event}</div>
+              <div style="font-size:11px;color:#d6cce2;">${JSON.stringify(ev.payload).slice(0, 90)}</div>
+            </div>
+          `).join('')}
+        `;
       } else {
         box.innerHTML = logs.map(l => `
           <div class="log-item"><div class="log-time">${l.time}</div><div>${l.html}</div></div>
@@ -1538,48 +2263,43 @@
     });
 
     // =========================================================================
-    // 8. Canvas Interactions (Play Click + Edit Drag Props/Villagers/Nodes)
+    // 10. Canvas & Minimap Interactions
     // =========================================================================
     function canvasCoords(e) {
+      const scene = getScene();
       const rect = canvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) * (1344 / rect.width),
-        y: (e.clientY - rect.top) * (756 / rect.height)
+        x: (e.clientX - rect.left) * (scene.width / rect.width),
+        y: (e.clientY - rect.top) * (scene.height / rect.height)
       };
     }
 
     function hitTest(mx, my) {
       const scene = getScene();
-      // 1. In Edit mode, check Walk Nav nodes first
       if (editorMode === 'edit') {
         for (const [id, n] of Object.entries(scene.nodes)) {
           if (Math.hypot(mx - n.x, my - n.y) < 12) return { kind: 'node', id };
         }
       }
-      // 2. Check villagers (top-most Y first)
       const vs = [...residents].sort((a, b) => b.y - a.y);
       for (const v of vs) {
         const h = 66 * (v.scale || 1);
-        if (Math.abs(mx - v.x) < 24 && my <= v.y + 8 && my >= v.y - h) {
-          return { kind: 'villager', id: v.id };
-        }
+        if (Math.abs(mx - v.x) < 24 && my <= v.y + 8 && my >= v.y - h) return { kind: 'villager', id: v.id };
       }
-      // 3. Check 2.5D props (top-most Y first)
       const ps = [...scene.props].sort((a, b) => b.y - a.y);
       for (const p of ps) {
         const repo = propRepo.find(r => r.id === p.repoId);
         const img = ensureImage(repo?.src);
         const w = (img?.naturalWidth || 80) * p.scale;
         const h = (img?.naturalHeight || 80) * p.scale;
-        if (mx >= p.x - w/2 && mx <= p.x + w/2 && my >= p.y - h && my <= p.y + 8) {
-          return { kind: 'prop', id: p.uid };
-        }
+        if (mx >= p.x - w / 2 && mx <= p.x + w / 2 && my >= p.y - h && my <= p.y + 8) return { kind: 'prop', id: p.uid };
       }
+      const interact = runtime.interactables.hitTest(mx, my);
+      if (interact) return { kind: 'interactable', id: interact.id };
       return null;
     }
 
-    let dragTarget = null;
-    let isPanning = false, dragMoved = false, lastMX = 0, lastMY = 0;
+    let dragTarget = null, isPanning = false, dragMoved = false, lastMX = 0, lastMY = 0;
 
     canvas.addEventListener('mousedown', (e) => {
       const pt = canvasCoords(e);
@@ -1591,12 +2311,11 @@
         const near = nearestNode(scene, pt.x, pt.y);
         scene.nodes[nid] = { x: Math.round(pt.x), y: Math.round(pt.y), label: `路点 ${Object.keys(scene.nodes).length + 1}` };
         if (near) scene.edges.push([near, nid]);
-        addLog(`<strong>路点编辑</strong>：已新增路点并自动连接至「${scene.nodes[near]?.label || near}」。`);
         return;
       }
 
       const hit = hitTest(pt.x, pt.y);
-      if (editorMode === 'edit' && hit) {
+      if (editorMode === 'edit' && hit && hit.kind !== 'interactable') {
         dragTarget = hit;
         if (hit.kind === 'villager' || hit.kind === 'prop') {
           selected = hit;
@@ -1635,9 +2354,7 @@
     });
 
     window.addEventListener('mouseup', () => {
-      if (dragTarget && (dragTarget.kind === 'prop' || dragTarget.kind === 'villager')) {
-        renderRightDock();
-      }
+      if (dragTarget && (dragTarget.kind === 'prop' || dragTarget.kind === 'villager')) renderRightDock();
       dragTarget = null;
       isPanning = false;
     });
@@ -1646,6 +2363,10 @@
       if (dragMoved || editorMode === 'edit') return;
       const pt = canvasCoords(e);
       const hit = hitTest(pt.x, pt.y);
+      if (hit?.kind === 'interactable') {
+        runtime.interactables.invoke(hit.id, 'inspect', selected?.id);
+        return;
+      }
       if (hit && (hit.kind === 'villager' || hit.kind === 'prop')) {
         selected = hit;
         rightTab = 'inspector';
@@ -1671,8 +2392,19 @@
       fitCanvas();
     }, { passive: false });
 
+    let miniDragging = false;
+    function jumpFromMinimap(e) {
+      const scene = getScene();
+      const rect = miniCanvas.getBoundingClientRect();
+      const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      focusWorldX(fx * scene.width);
+    }
+    miniCanvas.addEventListener('mousedown', (e) => { miniDragging = true; jumpFromMinimap(e); });
+    window.addEventListener('mousemove', (e) => { if (miniDragging) jumpFromMinimap(e); });
+    window.addEventListener('mouseup', () => { miniDragging = false; });
+
     // =========================================================================
-    // 9. Mode Switching & Export / Import Project JSON
+    // 11. Toolbar Controls & Persistence (Remote SQLite + LocalStorage Fallback)
     // =========================================================================
     function setMode(mode) {
       editorMode = mode;
@@ -1680,24 +2412,25 @@
       document.getElementById('modePlay').className = mode === 'play' ? 'active' : '';
       document.getElementById('modeEdit').className = mode === 'edit' ? 'edit-active' : '';
       document.getElementById('editBanner').classList.toggle('show', mode === 'edit');
-      document.getElementById('btnAddNodeMode').textContent = '+ 点画布加路点';
       canvas.classList.toggle('edit-cursor', mode === 'edit');
-      document.getElementById('hintBar').textContent = mode === 'edit'
-        ? '编辑模式：直接拖拽村民 / 2.5D 道具 / 蓝色路点调整位置 · 选中后在右侧微调缩放与坐标'
-        : '运行模式：点击村民查看属性 · 点击地图任意处派发移动 · 滚轮缩放 · 拖拽平移';
     }
 
     document.getElementById('modePlay').addEventListener('click', () => setMode('play'));
     document.getElementById('modeEdit').addEventListener('click', () => setMode('edit'));
+    document.getElementById('btnOpenBoard').addEventListener('click', openBoardModal);
+    document.getElementById('btnQuickAvatar').addEventListener('click', openAvatarForge);
+    document.getElementById('btnQuickProp').addEventListener('click', openPropForge);
+    document.getElementById('btnJumpWest').addEventListener('click', () => focusWorldX(650));
+    document.getElementById('btnJumpEast').addEventListener('click', () => focusWorldX(2150));
     document.getElementById('btnAddNodeMode').addEventListener('click', (e) => {
       addNodeMode = !addNodeMode;
-      e.currentTarget.textContent = addNodeMode ? '✓ 正在加路点（再点退出）' : '+ 点画布加路点';
+      e.currentTarget.textContent = addNodeMode ? '✓ 点画布加点' : '+ 加路点';
     });
     document.getElementById('btnWalkNav').addEventListener('click', (e) => {
       showWalkNav = !showWalkNav;
       e.currentTarget.classList.toggle('active', showWalkNav);
     });
-    const TIME_LABELS = ['🌅 午后暖光', '🌇 黄昏晚霞', '🏮 夜晚灯火'];
+    const TIME_LABELS = ['🌅 午后', '🌇 黄昏', '🏮 夜晚'];
     document.getElementById('btnTime').addEventListener('click', (e) => {
       timeMode = (timeMode + 1) % 3;
       e.currentTarget.textContent = TIME_LABELS[timeMode];
@@ -1720,24 +2453,34 @@
       e.currentTarget.classList.toggle('active', !el.classList.contains('collapsed'));
       fitCanvas();
     });
-    document.getElementById('btnResetView').addEventListener('click', () => {
-      viewScale = 1; panX = 0; panY = 0; fitCanvas();
-    });
-    document.getElementById('btnPipeline').addEventListener('click', () => {
-      document.getElementById('pipelineModal').classList.add('open');
-    });
     document.querySelectorAll('[data-close]').forEach(b => {
       b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.remove('open'));
     });
 
-    // Export / Import whole Studio Project JSON
+    function saveLocalSnapshot() {
+      runtime.sync.saveLocal({
+        boardPosts,
+        customChars: characterRepo.filter(c => c.id.startsWith('forge_char_') || c.id.startsWith('char_')),
+        customProps: propRepo.filter(p => p.id.startsWith('forge_prop_') || p.id.startsWith('prop_'))
+      });
+    }
+    function persistCustomChar(obj) {
+      runtime.sync.post('/assets/char', obj);
+      saveLocalSnapshot();
+    }
+    function persistCustomProp(obj) {
+      runtime.sync.post('/assets/prop', obj);
+      saveLocalSnapshot();
+    }
+
     document.getElementById('btnExport').addEventListener('click', () => {
       const payload = {
-        version: 'pixel-village-studio-1.0',
+        version: 'pixel-village-studio-2.0',
         activeBgId,
         characterRepo,
         propRepo,
         backgroundRepo,
+        boardPosts,
         residents: residents.map(r => ({
           id: r.id, name: r.name, role: r.role, repoId: r.repoId, color: r.color,
           scale: r.scale, bio: r.bio, lines: r.lines, x: Math.round(r.x), y: Math.round(r.y), homeNode: r.currNode
@@ -1746,48 +2489,66 @@
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'pixel-village-project.json';
+      a.download = 'pixel-village-v2.json';
       a.click();
-      addLog('<strong>工程导出</strong>：已导出完整场景、角色仓库与道具布局为 <code>pixel-village-project.json</code>。');
     });
-
     document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importProjectInput').click());
     document.getElementById('importProjectInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const f = e.target.files?.[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
           if (data.characterRepo) { characterRepo.length = 0; characterRepo.push(...data.characterRepo); }
           if (data.propRepo) { propRepo.length = 0; propRepo.push(...data.propRepo); }
-          if (data.backgroundRepo) { backgroundRepo.length = 0; backgroundRepo.push(...data.backgroundRepo); }
+          if (data.boardPosts) boardPosts = data.boardPosts;
           if (data.activeBgId) activeBgId = data.activeBgId;
           preloadAll();
           if (data.residents) residents = data.residents.map(makeVillager);
-          document.getElementById('sceneLabel').textContent = getScene().name;
-          document.getElementById('popCount').textContent = residents.length;
-          renderLeftDock(); renderRightDock();
-          addLog('<strong>工程导入</strong>：已成功恢复外部工程配置。');
-        } catch {
-          alert('工程 JSON 格式无效');
-        }
+          registerSceneZones(getScene());
+          fitCanvas(); renderLeftDock(); renderRightDock(); updateBoardCount();
+        } catch { alert('工程 JSON 无效'); }
         e.target.value = '';
       };
-      reader.readAsText(file);
+      reader.readAsText(f);
     });
 
     // =========================================================================
-    // 10. Boot
+    // 12. Boot & Shared State Hydration
     // =========================================================================
-    preloadAll();
-    initDefaultResidents();
-    renderLeftDock();
-    renderRightDock();
-    fitCanvas();
+    async function boot() {
+      preloadAll();
+      registerSceneZones(getScene());
+      initDefaultResidents();
 
-    let lastTime = performance.now();
-    let clockTick = 0;
+      const saved = await runtime.sync.loadState();
+      document.getElementById('syncBadge').textContent = runtime.sync.mode === 'remote' ? '🌐 云端共享' : '💾 本地模式';
+      if (saved) {
+        if (saved.boardPosts && saved.boardPosts.length) boardPosts = saved.boardPosts;
+        if (saved.customChars) {
+          for (const c of saved.customChars) {
+            if (!characterRepo.some(x => x.id === c.id)) { ensureImage(c.src); characterRepo.unshift(c); }
+          }
+        }
+        if (saved.customProps) {
+          for (const p of saved.customProps) {
+            if (!propRepo.some(x => x.id === p.id)) { ensureImage(p.src); propRepo.unshift(p); }
+          }
+        }
+      }
+
+      updateBoardCount();
+      renderLeftDock();
+      renderRightDock();
+      fitCanvas();
+      focusWorldX(1980);
+      addLog('<strong>Studio V2</strong>：双倍宽大地图、像素捏脸/造家具工坊、群友大榜单与原语层已就绪！');
+    }
+
+    boot();
+
+    let lastTime = performance.now(), clockTick = 0;
     function loop(now) {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
@@ -1797,10 +2558,8 @@
       clockTick += dt;
       if (clockTick > 1.0) {
         clockTick = 0;
-        const hh = String(Math.floor(gameMinutes / 60) % 24).padStart(2, '0');
-        const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
-        const period = gameMinutes < 720 ? '辰时' : gameMinutes < 1020 ? '午时' : gameMinutes < 1200 ? '酉时' : '戌时';
-        document.getElementById('clockDisplay').textContent = `${period} · ${hh}:${mm}`;
+        document.getElementById('clockDisplay').textContent = `${runtime.clock.getPhase().label} · ${runtime.clock.formatTime()}`;
+        if (rightTab === 'primitives') renderRightDock();
       }
       requestAnimationFrame(loop);
     }
