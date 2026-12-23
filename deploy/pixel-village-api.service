@@ -1,0 +1,14 @@
+[Unit]
+Description=Pixel Village Studio Shared SQLite API
+After=network.target
+
+[Service]
+Type=simple
+User=root-operator
+WorkingDirectory=/opt/pixel-village
+ExecStart=/usr/bin/python3 /opt/pixel-village/server.py --host 127.0.0.1 --port 18830 --db /var/lib/pixel-village/village.db
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
