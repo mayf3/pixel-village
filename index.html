@@ -114,7 +114,7 @@
 
     /* Left Dock: Asset Repositories */
     .left-dock {
-      width: 276px;
+      width: 244px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       display: flex;
@@ -122,6 +122,7 @@
       min-height: 0;
       flex-shrink: 0;
     }
+    .left-dock.collapsed, .right-dock.collapsed { display: none; }
     .dock-tabs {
       display: flex;
       border-bottom: 1px solid var(--border);
@@ -240,7 +241,7 @@
       flex: 1;
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 48%, #211a29 0%, #110d15 100%);
+      background: #141018;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -249,9 +250,8 @@
     #worldCanvas {
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-      border: 1px solid #352840;
-      border-radius: 6px;
+      display: block;
+      flex-shrink: 0;
       cursor: grab;
     }
     #worldCanvas.edit-cursor { cursor: crosshair; }
@@ -306,7 +306,7 @@
 
     /* Right Dock: Inspector / Residents / Logs */
     .right-dock {
-      width: 296px;
+      width: 256px;
       background: var(--panel);
       border-left: 1px solid var(--border);
       display: flex;
@@ -483,6 +483,8 @@
     </div>
 
     <div class="toolbar">
+      <button class="pill active" id="btnToggleLeft" title="收起/展开左侧资产仓库">◧ 仓库</button>
+      <button class="pill active" id="btnToggleRight" title="收起/展开右侧属性面板">◨ 属性</button>
       <button class="pill" id="btnWalkNav">🧭 Walk Nav</button>
       <button class="pill" id="btnTime">🌅 午后暖光</button>
       <button class="pill" id="btnSpeed">⚡ 1×</button>
@@ -926,17 +928,20 @@
     let viewScale = 1, panX = 0, panY = 0;
     function fitCanvas() {
       const wrap = document.getElementById('stageWrap');
-      const availW = Math.max(320, wrap.clientWidth - 20);
-      const availH = Math.max(200, wrap.clientHeight - 20);
-      const s = Math.min(availW / 1344, availH / 756);
-      // Clamp pan so canvas never gets lost off-screen
-      const maxPanX = 1344 * s * viewScale * 0.45;
-      const maxPanY = 756 * s * viewScale * 0.45;
+      const vw = Math.max(320, wrap.clientWidth);
+      const vh = Math.max(200, wrap.clientHeight);
+      // Always fill viewport edge-to-edge (no black borders at default zoom)
+      const coverScale = Math.max(vw / 1344, vh / 756);
+      const renderedW = Math.ceil(1344 * coverScale * viewScale);
+      const renderedH = Math.ceil(756 * coverScale * viewScale);
+      // Strict flush edge clamp: impossible to pan into empty background
+      const maxPanX = Math.max(0, (renderedW - vw) / 2);
+      const maxPanY = Math.max(0, (renderedH - vh) / 2);
       panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
       panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
-      canvas.style.width = `${Math.round(1344 * s * viewScale)}px`;
-      canvas.style.height = `${Math.round(756 * s * viewScale)}px`;
-      canvas.style.transform = `translate(${panX}px, ${panY}px)`;
+      canvas.style.width = `${renderedW}px`;
+      canvas.style.height = `${renderedH}px`;
+      canvas.style.transform = `translate(${Math.round(panX)}px, ${Math.round(panY)}px)`;
     }
     window.addEventListener('resize', fitCanvas);
 
@@ -1598,7 +1603,7 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      viewScale = Math.max(0.8, Math.min(2.4, viewScale - e.deltaY * 0.001));
+      viewScale = Math.max(1, Math.min(2.6, viewScale - e.deltaY * 0.0012));
       fitCanvas();
     }, { passive: false });
 
@@ -1638,6 +1643,18 @@
       simSpeed = simSpeed === 1 ? 2.5 : 1;
       e.currentTarget.textContent = simSpeed === 1 ? '⚡ 1×' : '⚡ 2.5×';
       e.currentTarget.classList.toggle('active', simSpeed > 1);
+    });
+    document.getElementById('btnToggleLeft').addEventListener('click', (e) => {
+      const el = document.querySelector('.left-dock');
+      el.classList.toggle('collapsed');
+      e.currentTarget.classList.toggle('active', !el.classList.contains('collapsed'));
+      fitCanvas();
+    });
+    document.getElementById('btnToggleRight').addEventListener('click', (e) => {
+      const el = document.querySelector('.right-dock');
+      el.classList.toggle('collapsed');
+      e.currentTarget.classList.toggle('active', !el.classList.contains('collapsed'));
+      fitCanvas();
     });
     document.getElementById('btnResetView').addEventListener('click', () => {
       viewScale = 1; panX = 0; panY = 0; fitCanvas();
