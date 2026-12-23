@@ -670,7 +670,7 @@
           ['well_side','gate_inner'],['peach_spot','gate_inner'],['gate_inner','gate_outer']
         ],
         props: [
-          { uid: 'c1', repoId: 'tea_table', label: '庭院品茶桌', x: 625, y: 520, scale: 0.92 }
+          { uid: 'c1', repoId: 'tea_table', label: '庭院品茶桌', x: 755, y: 472, scale: 0.86 }
         ]
       }
     ];
@@ -915,6 +915,52 @@
             const nx = dx / d, ny = dy / d;
             a.x -= nx * push; a.y -= ny * push * 0.65;
             b.x += nx * push; b.y += ny * push * 0.65;
+          }
+        }
+      }
+
+      // Solid foot-collider avoidance for ALL 2.5D props (tables, stove, board, trees)
+      // + baked map furniture/well footprints so villagers always steer around them!
+      const staticObstacles = scene.id === 'village_full'
+        ? [
+            { x: 760, y: 425, rx: 46, ry: 28 }, // central stone well
+            { x: 455, y: 295, rx: 34, ry: 22 }, // inn courtyard well
+            { x: 525, y: 405, rx: 32, ry: 18 }, // bench outside moon gate
+            { x: 1068, y: 298, rx: 42, ry: 24 } // workshop carpentry table
+          ]
+        : [
+            { x: 842, y: 525, rx: 52, ry: 32 }  // courtyard stone well
+          ];
+
+      for (const v of residents) {
+        // Check dynamic 2.5D props
+        for (const p of scene.props) {
+          const repo = propRepo.find(r => r.id === p.repoId);
+          const img = ensureImage(repo?.src || p.customSrc);
+          const baseW = (img?.naturalWidth || 96) * p.scale;
+          const rx = Math.max(26, baseW * 0.44);
+          const ry = Math.max(16, baseW * 0.24);
+          const cy = p.y - 8;
+          const nx = (v.x - p.x) / rx;
+          const ny = (v.y - cy) / ry;
+          const distSq = nx * nx + ny * ny;
+          if (distSq < 1.0) {
+            const dist = Math.max(0.01, Math.sqrt(distSq));
+            const pushX = (nx / dist) * rx;
+            const pushY = (ny / dist) * ry;
+            v.x = p.x + pushX;
+            v.y = cy + pushY;
+          }
+        }
+        // Check static map obstacles
+        for (const o of staticObstacles) {
+          const nx = (v.x - o.x) / o.rx;
+          const ny = (v.y - o.y) / o.ry;
+          const distSq = nx * nx + ny * ny;
+          if (distSq < 1.0) {
+            const dist = Math.max(0.01, Math.sqrt(distSq));
+            v.x = o.x + (nx / dist) * o.rx;
+            v.y = o.y + (ny / dist) * o.ry;
           }
         }
       }
