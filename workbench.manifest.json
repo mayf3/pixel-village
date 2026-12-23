@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pixel-village",
+  "name": "像素客栈村 Studio (Pixel Village)",
+  "domain": "知识、硬件与工具",
+  "desc": "开源共建的《仙剑客栈》×《牧场物语》等距像素村游戏编辑器工作台（角色仓库 / 背景仓库 / 2.5D 道具仓库 + AI Agent 模拟）。",
+  "port": 18830,
+  "entryPath": "/",
+  "healthPath": "/api/health",
+  "manifestPath": "/api/manifest",
+  "launchAgent": "",
+  "repoPath": "/Users/yanfenma/workspace/project/pixel-village",
+  "binding": {
+    "host": "127.0.0.1",
+    "public_exposure": false,
+    "transport": "loopback-only"
+  },
+  "apis": ["/api/health", "/api/manifest"],
+  "skeletonCompliance": "partial",
+  "workflowConnected": false,
+  "owner": "agt_cto-agent",
+  "lifecycle": "active"
+}
