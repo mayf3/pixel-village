@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage 0 · Three.js 7-Pass 零 Blender 等距灰盒工坊 — 像素客栈村</title>
+  <style>
+    :root {
+      --bg: #151118;
+      --panel: #1f1924;
+      --border: #3a2d42;
+      --accent: #f2b866;
+      --text: #f3ece2;
+      --muted: #a698ad;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 300px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    h1 { font-size: 16px; color: var(--accent); letter-spacing: 0.5px; }
+    .sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .pass-list { display: flex; flex-direction: column; gap: 6px; }
+    button {
+      background: #2b2233;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #35293f; }
+    button.active {
+      background: #473222;
+      border-color: var(--accent);
+      color: #ffe3b0;
+      font-weight: 600;
+    }
+    .btn-export {
+      background: #b85d3b;
+      border-color: #e58e62;
+      text-align: center;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .btn-export:hover { background: #cc6b47; }
+    .meta-box {
+      background: #17121b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .meta-box code { color: var(--accent); }
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #231c2b 0%, #110d14 100%);
+    }
+    #viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      background: rgba(21, 17, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text);
+      pointer-events: none;
+    }
+    .hud strong { color: var(--accent); }
+    .back-link {
+      display: inline-block;
+      margin-top: auto;
+      text-align: center;
+      text-decoration: none;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>Stage 0 · 7-Pass 灰盒工坊</h1>
+      <p class="sub">对齐 <code>nb3-pixel-scene-craft</code> V6.0 零 Blender Three.js 正交等距模板（2:1 投影，32 ortho-px/m，角色高度 57px 标尺）。</p>
+    </div>
+
+    <div class="group-title">工程通道切换 (Passes)</div>
+    <div class="pass-list" id="passButtons">
+      <button data-pass="greybox" class="active">1. Full Greybox（暖光 + 靛紫冷影）</button>
+      <button data-pass="clean">2. Clean Plate（仅地形与水体基底）</button>
+      <button data-pass="propid">3. Prop ID Map（0-AA 纯色语义掩码）</button>
+      <button data-pass="overlay">4. Top-Overlay RGBA（前景树冠与屋檐遮挡）</button>
+      <button data-pass="walknav">5. Walk Nav + Depth（可行走区射线烘焙）</button>
+      <button data-pass="scale">6. 1:1 角色比例标尺（57px / 1.78m）</button>
+    </div>
+
+    <button class="btn-export" id="exportBtn">导出当前通道 PNG (1344×756)</button>
+
+    <div class="meta-box">
+      <div><strong>场景坐标：</strong>仙剑客栈像素村核心区块</div>
+      <div><strong>相机投影：</strong>Orthographic 2:1 (35.264° / 45°)</div>
+      <div><strong>导出基准：</strong><code>256×144</code> → 5.25× <code>1344×756</code></div>
+      <div><strong>交互：</strong>滚轮缩放，拖拽平移视图</div>
+    </div>
+
+    <a class="back-link" href="../index.html">← 返回像素客栈村主程序</a>
+  </aside>
+
+  <main>
+    <div class="hud" id="hud">当前通道：<strong>Full Greybox（暖光 + 靛紫冷影）</strong></div>
+    <canvas id="viewport"></canvas>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: true });
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1e1928);
+
+    // 2:1 Isometric Orthographic Camera
+    const frustum = 18;
+    const camera = new THREE.OrthographicCamera(-frustum, frustum, frustum * 9/16, -frustum * 9/16, 0.1, 120);
+    const isoDist = 34;
+    camera.position.set(isoDist, isoDist * 0.8165, isoDist);
+    camera.lookAt(0, 0, 0);
+
+    // Warm sun + cool indigo shadow lighting (Stage 0 spec)
+    const sun = new THREE.DirectionalLight(0xffe1b5, 2.2);
+    sun.position.set(-16, 26, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -22;
+    sun.shadow.camera.right = 22;
+    sun.shadow.camera.top = 22;
+    sun.shadow.camera.bottom = -22;
+    scene.add(sun);
+
+    const hemi = new THREE.HemisphereLight(0xffeedd, 0x3b3561, 0.95);
+    scene.add(hemi);
+
+    // Groups for pass visibility control
+    const groundGroup = new THREE.Group();
+    const buildingGroup = new THREE.Group();
+    const overlayGroup = new THREE.Group();
+    const scaleGroup = new THREE.Group();
+    const walkNavGroup = new THREE.Group();
+    scene.add(groundGroup, buildingGroup, overlayGroup, scaleGroup, walkNavGroup);
+
+    const taggedMeshes = [];
+    function addMesh(geo, greyColor, idColor, group, pos, cast = true, receive = true) {
+      const matGrey = new THREE.MeshLambertMaterial({ color: greyColor });
+      const matId = new THREE.MeshBasicMaterial({ color: idColor });
+      const mesh = new THREE.Mesh(geo, matGrey);
+      mesh.position.set(...pos);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = receive;
+      mesh.userData = { matGrey, matId };
+      group.add(mesh);
+      taggedMeshes.push(mesh);
+      return mesh;
+    }
+
+    // 1. Ground Base (Grass + Cobblestone Plaza + Stream)
+    addMesh(new THREE.BoxGeometry(24, 0.6, 20), 0x8ea47a, 0x2ecc71, groundGroup, [0, -0.3, 0], false, true);
+    addMesh(new THREE.BoxGeometry(10, 0.12, 8), 0xc4b9a6, 0x95a5a6, groundGroup, [0, 0.04, 1], false, true);
+    // Stream channel (South-East)
+    addMesh(new THREE.BoxGeometry(24, 0.18, 3.2), 0x4b8ea8, 0x3498db, groundGroup, [0, 0.02, 7.2], false, true);
+    // Wooden Bridge
+    addMesh(new THREE.BoxGeometry(3.2, 0.35, 4.2), 0x9c724d, 0xd35400, groundGroup, [2.5, 0.25, 7.2], true, true);
+    // Farm Plots (South-West)
+    for (let i = 0; i < 3; i++) {
+      addMesh(new THREE.BoxGeometry(3.6, 0.14, 1.1), 0x7b5b43, 0x8e44ad, groundGroup, [-7.2, 0.06, 2.5 + i * 1.6], false, true);
+    }
+
+    // 2. Two-Story Xianxia Inn (North-West)
+    addMesh(new THREE.BoxGeometry(7.2, 3.0, 5.2), 0xd8cdb8, 0xe74c3c, buildingGroup, [-4.5, 1.5, -4.8]);
+    addMesh(new THREE.BoxGeometry(5.6, 2.4, 4.2), 0xe3d8c5, 0xc0392b, buildingGroup, [-4.5, 4.2, -4.8]);
+    // Lower & Upper Eaves (Overlay group for 2.5D foreground occlusion)
+    addMesh(new THREE.BoxGeometry(8.6, 0.45, 6.4), 0x4d5866, 0xf39c12, overlayGroup, [-4.5, 3.1, -4.8]);
+    addMesh(new THREE.BoxGeometry(6.8, 0.55, 5.2), 0x3e4856, 0xf1c40f, overlayGroup, [-4.5, 5.6, -4.8]);
+    // Red Lanterns
+    addMesh(new THREE.BoxGeometry(0.45, 0.65, 0.45), 0xd9483b, 0xff0055, overlayGroup, [-1.5, 2.5, -1.8]);
+    addMesh(new THREE.BoxGeometry(0.45, 0.65, 0.45), 0xd9483b, 0xff0055, overlayGroup, [-7.5, 2.5, -1.8]);
+
+    // 3. Open-Source Workshop Shed (North-East)
+    addMesh(new THREE.BoxGeometry(4.6, 2.5, 3.8), 0xc7bba8, 0x1abc9c, buildingGroup, [6.2, 1.25, -4.2]);
+    addMesh(new THREE.BoxGeometry(5.4, 0.45, 4.6), 0x5c4a3d, 0x16a085, overlayGroup, [6.2, 2.7, -4.2]);
+
+    // 4. Stone Well & Courtyard Tea Table
+    addMesh(new THREE.CylinderGeometry(0.75, 0.85, 0.9, 8), 0x9fa3a8, 0x7f8c8d, buildingGroup, [1.2, 0.45, 0.6]);
+    addMesh(new THREE.BoxGeometry(1.6, 0.7, 1.2), 0x8f6241, 0xe67e22, buildingGroup, [-2.4, 0.35, 0.8]);
+
+    // 5. Peach Blossom & Willow Trees (Trunks in buildingGroup, Canopies in overlayGroup)
+    const treePositions = [[-9.2, -2.5], [9.4, 1.5], [-1.2, -8.0], [8.2, 5.0]];
+    treePositions.forEach(([x, z], idx) => {
+      addMesh(new THREE.CylinderGeometry(0.28, 0.38, 2.1, 6), 0x6b4c38, 0x795548, buildingGroup, [x, 1.05, z]);
+      const canopyColor = idx % 2 === 0 ? 0xe8a7b8 : 0x79a86b;
+      addMesh(new THREE.DodecahedronGeometry(1.75, 0), canopyColor, 0x00ffaa, overlayGroup, [x, 3.0, z]);
+    });
+
+    // 6. Walk Nav Grid (Green = walkable, Red = blocked)
+    const obstacles = [
+      { x: -4.5, z: -4.8, hw: 4.0, hd: 3.0 },
+      { x: 6.2, z: -4.2, hw: 2.6, hd: 2.2 },
+      { x: 1.2, z: 0.6, hw: 1.1, hd: 1.1 }
+    ];
+    for (let gx = -10; gx <= 10; gx++) {
+      for (let gz = -8; gz <= 8; gz++) {
+        let blocked = (gz >= 6 && gz <= 8 && Math.abs(gx - 2.5) > 1.5);
+        for (const o of obstacles) {
+          if (Math.abs(gx - o.x) < o.hw && Math.abs(gz - o.z) < o.hd) blocked = true;
+        }
+        const tile = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.92, 0.92),
+          new THREE.MeshBasicMaterial({ color: blocked ? 0xe74c3c : 0x2ecc71, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+        );
+        tile.rotation.x = -Math.PI / 2;
+        tile.position.set(gx, 0.16, gz);
+        walkNavGroup.add(tile);
+      }
+    }
+    walkNavGroup.visible = false;
+
+    // 7. 1:1 Character Scale Check Mannequins (1.78m height = 57 ortho-px)
+    const mannequinCoords = [[-1.0, 2.2], [2.4, 2.6], [-4.5, 0.2], [5.8, 0.5]];
+    mannequinCoords.forEach(([x, z]) => {
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.32, 1.1, 4, 8),
+        new THREE.MeshLambertMaterial({ color: 0xffc857 })
+      );
+      body.position.set(x, 0.89, z);
+      body.castShadow = true;
+      scaleGroup.add(body);
+    });
+    scaleGroup.visible = false;
+
+    // Pass switching logic
+    const passNames = {
+      greybox: 'Full Greybox（暖光 + 靛紫冷影）',
+      clean: 'Clean Plate（仅地形与水体基底）',
+      propid: 'Prop ID Map（0-AA 纯色语义掩码）',
+      overlay: 'Top-Overlay RGBA（前景树冠与屋檐遮挡）',
+      walknav: 'Walk Nav + Depth（可行走区射线烘焙）',
+      scale: '1:1 角色比例标尺（57px / 1.78m）'
+    };
+
+    function applyPass(pass) {
+      scene.background = (pass === 'overlay') ? null : new THREE.Color(pass === 'propid' ? 0x000000 : 0x1e1928);
+      groundGroup.visible = (pass !== 'overlay');
+      buildingGroup.visible = (pass !== 'clean' && pass !== 'overlay');
+      overlayGroup.visible = (pass !== 'clean');
+      walkNavGroup.visible = (pass === 'walknav');
+      scaleGroup.visible = (pass === 'scale');
+
+      taggedMeshes.forEach(m => {
+        m.material = (pass === 'propid') ? m.userData.matId : m.userData.matGrey;
+      });
+      document.getElementById('hud').innerHTML = `当前通道：<strong>${passNames[pass]}</strong>`;
+    }
+
+    document.getElementById('passButtons').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pass]');
+      if (!btn) return;
+      document.querySelectorAll('#passButtons button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyPass(btn.dataset.pass);
+    });
+
+    // Export 1344x756 PNG
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const prevW = canvas.clientWidth, prevH = canvas.clientHeight;
+      renderer.setSize(1344, 756, false);
+      camera.left = -frustum; camera.right = frustum;
+      camera.top = frustum * (756/1344); camera.bottom = -frustum * (756/1344);
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      const activePass = document.querySelector('#passButtons button.active').dataset.pass;
+      a.download = `pixel-village-stage0-${activePass}-1344x756.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      resize();
+    });
+
+    // Pan & Zoom
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mouseup', () => dragging = false);
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const dx = (e.clientX - lastX) * 0.03;
+      const dy = (e.clientY - lastY) * 0.03;
+      camera.position.x -= dx; camera.position.z += dx;
+      camera.position.y += dy;
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener('wheel', (e) => {
+      camera.zoom = Math.max(0.5, Math.min(2.5, camera.zoom - e.deltaY * 0.001));
+      camera.updateProjectionMatrix();
+    });
+
+    function resize() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      renderer.setSize(w, h, false);
+      const aspect = w / h;
+      camera.left = -frustum * aspect * 0.58;
+      camera.right = frustum * aspect * 0.58;
+      camera.top = frustum * 0.58;
+      camera.bottom = -frustum * 0.58;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+  "pipeline_version": "nb3-pixel-scene-craft-v6.0-adapted",
+  "style_dna": "storybook-ink (1px #2b1d20 architectural outline, un-outlined ground, warm sun + indigo shadow)",
+  "resolution": [
+    1344,
+    756
+  ],
+  "stage1_c0_pilot": "assets/stage1_c0_pilot.jpg",
+  "stage2_clean_plate": {
+    "file": "assets/stage2_village_clean_plate.jpg",
+    "sha256_lock": "cd426e9eab632eb0b924d1e5120ea054640bc8f9dca18a001da53de3b716ac58",
+    "readonly": true
+  },
+  "stage3_props": {
+    "tea_table": {
+      "file": "assets/props/tea_table.png",
+      "size": [
+        120,
+        96
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "noticeboard": {
+      "file": "assets/props/noticeboard.png",
+      "size": [
+        71,
+        96
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "alchemy_stove": {
+      "file": "assets/props/alchemy_stove.png",
+      "size": [
+        111,
+        96
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "peach_tree": {
+      "file": "assets/props/peach_tree.png",
+      "size": [
+        162,
+        160
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    }
+  },
+  "stage4_sprites": {
+    "aliang": {
+      "file": "assets/sprites/aliang.png",
+      "size": [
+        37,
+        68
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "xiaojunbiao": {
+      "file": "assets/sprites/xiaojunbiao.png",
+      "size": [
+        45,
+        68
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "myf": {
+      "file": "assets/sprites/myf.png",
+      "size": [
+        41,
+        68
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    },
+    "likesheng": {
+      "file": "assets/sprites/likesheng.png",
+      "size": [
+        40,
+        68
+      ],
+      "alpha_values": [
+        0,
+        255
+      ],
+      "source_had_alpha": true
+    }
+  }
+}

@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>像素客栈村 · Pixel Village (nb3-pixel-scene-craft V6.0 全流程实装版)</title>
+  <style>
+    :root {
+      --bg: #17121b;
+      --panel: #221b28;
+      --panel-soft: #2c2334;
+      --border: #433550;
+      --accent: #f3bd68;
+      --accent-2: #e06d53;
+      --green: #69c98d;
+      --text: #f5efe6;
+      --muted: #b0a2b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 54px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #d95d39, #f3bd68);
+      color: #1c1215;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .pill:hover { border-color: var(--accent); background: #362b40; }
+    .pill.active { background: #4a3523; border-color: var(--accent); color: #ffe3b0; }
+    .pill.primary {
+      background: linear-gradient(135deg, #c95738, #e07b42);
+      border-color: #f3bd68;
+      color: #fff8ee;
+      font-weight: 600;
+    }
+    .pill.primary:hover { filter: brightness(1.08); }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #120e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #worldCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: grab;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      border: 1px solid #352840;
+      border-radius: 6px;
+    }
+    #worldCanvas:active { cursor: grabbing; }
+
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-chip {
+      background: rgba(23, 18, 27, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .hud-chip strong { color: var(--accent); }
+    .hud-bottom-left {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(23, 18, 27, 0.84);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    aside {
+      width: 320px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .side-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .side-tabs button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 11px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .side-tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(243, 189, 104, 0.06);
+    }
+    .side-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: #6c5580; }
+    .card.selected { border-color: var(--accent); background: #372a42; }
+    .res-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .res-avatar {
+      width: 40px;
+      height: 44px;
+      background: #1b1522;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .res-avatar img {
+      height: 38px;
+      image-rendering: pixelated;
+    }
+    .res-name { font-size: 13px; font-weight: 700; }
+    .res-role { font-size: 11px; color: var(--accent); margin-top: 1px; }
+    .res-status { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .tag-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: #1a1420;
+      border: 1px solid var(--border);
+      color: #d6c8de;
+    }
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cmd-btn {
+      background: #1d1624;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .cmd-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .log-item {
+      background: #1b1521;
+      border: 1px solid #32263c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .log-time { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .log-item strong { color: var(--accent); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+    }
+    .modal.narrow { max-width: 500px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 15px; color: var(--accent); }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stage-card {
+      background: #1a1420;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stage-card h3 { font-size: 13px; color: var(--accent); }
+    .stage-card p { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .stage-card img {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #352940;
+      background: repeating-conic-gradient(#26202e 0% 25%, #1d1824 0% 50%) 50% / 14px 14px;
+      image-rendering: pixelated;
+    }
+    .sha-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--green);
+      background: rgba(105, 201, 141, 0.1);
+      border: 1px solid rgba(105, 201, 141, 0.35);
+      border-radius: 6px;
+      padding: 4px 7px;
+      word-break: break-all;
+    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    label.field input, label.field select, label.field textarea {
+      background: #17121c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    pre.json-out {
+      background: #130f18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      color: #a9e5bb;
+      overflow-x: auto;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">V6.0 实装</span>
+      <h1>像素客栈村 · Pixel Village</h1>
+      <span>仙剑客栈 × 牧场物语 × 群友 AI 模拟人生</span>
+    </div>
+    <div class="toolbar">
+      <button class="pill" id="btnPipeline">🔬 5 阶段管线成果</button>
+      <a class="pill" href="pipeline/stage0_threejs_7pass.html" target="_blank">🧊 Stage 0 灰盒工坊</a>
+      <button class="pill" id="btnWalkNav">🧭 Walk Nav 网格</button>
+      <button class="pill" id="btnTime">🌅 午后暖光</button>
+      <button class="pill" id="btnSpeed">⚡ 1× 速度</button>
+      <button class="pill primary" id="btnClaim">+ 认领角色</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="stage-wrap" id="stageWrap">
+      <div class="hud-top-left">
+        <div class="hud-chip">时间 <strong id="clockDisplay">午时 · 14:20</strong></div>
+        <div class="hud-chip">在村村民 <strong id="popCount">4</strong> 人</div>
+        <div class="hud-chip">风格 DNA <strong>storybook-ink (5.25×)</strong></div>
+      </div>
+      <canvas id="worldCanvas" width="1344" height="756"></canvas>
+      <div class="hud-bottom-left">
+        左键点击村民查看档案 · 点击路径/建筑派发移动 · 滚轮缩放 · 拖拽平移 · 动态溪流锁定 8 FPS 步进
+      </div>
+    </div>
+
+    <aside>
+      <div class="side-tabs">
+        <button class="active" data-tab="residents">村民名录</button>
+        <button data-tab="logs">村落事件流</button>
+      </div>
+      <div class="side-body" id="sideBody"></div>
+    </aside>
+  </div>
+
+  <!-- Pipeline Inspection Modal -->
+  <div class="modal-backdrop" id="pipelineModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>nb3-pixel-scene-craft V6.0 全流程产出品检视</h2>
+        <button class="modal-close" data-close="pipelineModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="sha-badge">
+          Clean Plate 只读锁 (Stage 3 SHA-256): cd426e9eab632eb0b924d1e5120ea054640bc8f9dca18a001da53de3b716ac58 · Binary Alpha 校验: alpha ∈ {0, 255} PASS
+        </div>
+        <div class="pipeline-grid">
+          <div class="stage-card">
+            <h3>Stage 1 · C0 试金石 (1344×756)</h3>
+            <p>锁定 <code>storybook-ink</code> 风格 DNA：建筑/道具 1px <code>#2b1d20</code> 描边，地面无描边，暖阳 + 靛紫冷影。</p>
+            <img src="assets/stage1_c0_pilot.jpg" alt="Stage 1 C0 Pilot" />
+          </div>
+          <div class="stage-card">
+            <h3>Stage 2 · 完整村落 Clean Plate (1344×756)</h3>
+            <p>以 C0 为视觉锚点扩展出的客栈、开源工坊、古井广场、药草农田与溪流木拱桥无人物底图。</p>
+            <img src="assets/stage2_village_clean_plate.jpg" alt="Stage 2 Clean Plate" />
+          </div>
+          <div class="stage-card">
+            <h3>Stage 3 · 无损二值透明贴片集</h3>
+            <p>露天茶席、开源悬赏榜、田园炼金炉、前景桃花树；经脚本强制 <code>alpha ∈ {0, 255}</code> 后按 Y-Sort 参与 2.5D 遮挡。</p>
+            <img src="assets/stage3_props_sheet.png" alt="Stage 3 Props" />
+          </div>
+          <div class="stage-card">
+            <h3>Stage 4 · 群友角色精灵表</h3>
+            <p>从左到右：阿良（客栈掌柜）、肖俊飙（元宇宙布道师）、M_Y_F（开源村长）、理科生（炼金农夫），等比例切分 68px 上图。</p>
+            <img src="assets/stage4_characters_sheet.png" alt="Stage 4 Characters" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claim Character Modal -->
+  <div class="modal-backdrop" id="claimModal">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <h2>认领你的像素客栈村角色</h2>
+        <button class="modal-close" data-close="claimModal">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">群昵称 / 角色名
+          <input id="fName" placeholder="例如：小王 / 剑客阿飞" />
+        </label>
+        <label class="field">村中身份 / 职业
+          <input id="fRole" placeholder="例如：客栈说书人 / 像素画师 / 宣传大掌柜" />
+        </label>
+        <label class="field">角色外观模板
+          <select id="fSprite">
+            <option value="aliang">客栈掌柜款（红白汉服 + 酒壶）</option>
+            <option value="xiaojunbiao">江湖侠客款（靛蓝披风 + 荧光卷轴）</option>
+            <option value="myf">工坊匠师款（橄榄工装 + 护目镜蓝图）</option>
+            <option value="likesheng">田园农夫款（草帽马甲 + 炼金药瓶）</option>
+          </select>
+        </label>
+        <label class="field">性格口头禅 / 角色故事
+          <textarea id="fBio" rows="2" placeholder="例如：白天在木拱桥边钓鱼写代码，晚上去仙剑客栈听大家吹牛。"></textarea>
+        </label>
+        <button class="pill primary" id="submitClaim" style="justify-content:center;padding:10px;">立即空降进村 & 生成 PR 配置</button>
+        <pre class="json-out" id="claimJsonOut"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Embedded Stage 4 Walk Nav + 2.5D Props + Default Residents (file:// safe)
+    // =========================================================================
+    const WALK_NAV = {
+      nodes: {
+        inn_porch:      { x: 350, y: 320, label: '仙剑客栈廊下', zone: 'inn' },
+        inn_yard:       { x: 430, y: 335, label: '客栈庭院',     zone: 'inn' },
+        inn_peach:      { x: 495, y: 318, label: '庭院桃花树下', zone: 'inn' },
+        moon_gate:      { x: 565, y: 348, label: '月亮门',       zone: 'inn' },
+        gate_outside:   { x: 625, y: 388, label: '客栈门前',     zone: 'plaza' },
+        plaza_north:    { x: 730, y: 345, label: '广场北口',     zone: 'plaza' },
+        north_trail:    { x: 730, y: 235, label: '北山石阶',     zone: 'north' },
+        plaza_west:     { x: 675, y: 435, label: '广场西侧茶席', zone: 'plaza' },
+        plaza_south:    { x: 755, y: 505, label: '古井南侧',     zone: 'plaza' },
+        plaza_east:     { x: 850, y: 435, label: '广场东侧',     zone: 'plaza' },
+        workshop_road:  { x: 910, y: 365, label: '工坊石径',     zone: 'workshop' },
+        workshop_yard:  { x: 1005, y: 300, label: '开源工坊前院', zone: 'workshop' },
+        workshop_forge: { x: 1075, y: 280, label: '工坊锻炉台',   zone: 'workshop' },
+        farm_entry:     { x: 595, y: 492, label: '炼金炉与农棚', zone: 'farm' },
+        farm_mid:       { x: 495, y: 552, label: '草药田埂',     zone: 'farm' },
+        farm_steps:     { x: 385, y: 562, label: '田园木门',     zone: 'farm' },
+        bridge_west:    { x: 925, y: 525, label: '拱桥西头',     zone: 'bridge' },
+        bridge_top:     { x: 1025, y: 562, label: '溪上木拱桥',   zone: 'bridge' },
+        east_bank:      { x: 1135, y: 635, label: '溪东赏花岸',   zone: 'stream' },
+        east_willow:    { x: 1220, y: 585, label: '柳荫溪畔',     zone: 'stream' }
+      },
+      edges: [
+        ['inn_porch','inn_yard'],['inn_yard','inn_peach'],['inn_yard','moon_gate'],
+        ['inn_peach','moon_gate'],['moon_gate','gate_outside'],['gate_outside','plaza_north'],
+        ['gate_outside','plaza_west'],['plaza_north','north_trail'],['plaza_north','plaza_east'],
+        ['plaza_west','plaza_south'],['plaza_west','farm_entry'],['plaza_south','plaza_east'],
+        ['plaza_south','bridge_west'],['plaza_east','workshop_road'],['plaza_east','bridge_west'],
+        ['workshop_road','workshop_yard'],['workshop_yard','workshop_forge'],
+        ['farm_entry','farm_mid'],['farm_mid','farm_steps'],
+        ['bridge_west','bridge_top'],['bridge_top','east_bank'],['east_bank','east_willow']
+      ],
+      props25d: [
+        { id: 'tea_table',     src: 'assets/props/tea_table.png',     x: 648, y: 462, scale: 0.64, label: '露天茶席' },
+        { id: 'alchemy_stove', src: 'assets/props/alchemy_stove.png', x: 540, y: 498, scale: 0.66, label: '田园炼金炉' },
+        { id: 'noticeboard',   src: 'assets/props/noticeboard.png',   x: 890, y: 475, scale: 0.72, label: '开源悬赏榜' },
+        { id: 'peach_tree',    src: 'assets/props/peach_tree.png',    x: 605, y: 588, scale: 0.82, label: '前景桃花树' }
+      ]
+    };
+
+    const DEFAULT_RESIDENTS = [
+      {
+        id: 'aliang',
+        name: '阿良',
+        role: '仙剑客栈掌柜',
+        sprite: 'aliang',
+        color: '#e06d53',
+        homeNode: 'inn_yard',
+        favoriteNodes: ['inn_porch', 'inn_yard', 'gate_outside', 'plaza_west'],
+        bio: '提议打造像素版《仙剑客栈》的发起人，最爱招呼群友来院里喝桂花酒、聊产品与内容。',
+        lines: [
+          '客栈今天新到了桂花酿，群友们快来院里坐！',
+          '各搞各的擅长的，后面真能做成网游！',
+          '月亮门外的灯笼晚上点起来绝了。',
+          '谁来认领个厨师或者说书人角色？'
+        ]
+      },
+      {
+        id: 'xiaojunbiao',
+        name: '肖俊飙',
+        role: '元宇宙布道师',
+        sprite: 'xiaojunbiao',
+        color: '#5ba8d9',
+        homeNode: 'bridge_top',
+        favoriteNodes: ['plaza_east', 'bridge_top', 'east_bank', 'gate_outside'],
+        bio: '喊出“做个大的，每个群友进去认领一个角色，直接实现元宇宙”的热血策划。',
+        lines: [
+          '每个群友认领一个 NPC，直接实现元宇宙！',
+          '站在木拱桥上看全村，这像素风真带感。',
+          '回头把群聊热梗都写进村里悬赏榜！',
+          '走，去开源工坊看看新功能进度。'
+        ]
+      },
+      {
+        id: 'myf',
+        name: 'M_Y_F',
+        role: '工坊架构师 · 开源村长',
+        sprite: 'myf',
+        color: '#69c98d',
+        homeNode: 'workshop_yard',
+        favoriteNodes: ['workshop_yard', 'workshop_forge', 'plaza_north', 'inn_yard'],
+        bio: 'Build in Public 推动者，负责把 AI Agent 模拟人生和开源共建框架搭起来。',
+        lines: [
+          'Build in public！先做出一版看看大家的想象力。',
+          'Clean Plate 的 SHA-256 锁好了，贴片全二值透明。',
+          '水车工坊今天刚合了一个新 PR！',
+          '等 Agent 记忆系统接上，村民就能自己攒剧情了。'
+        ]
+      },
+      {
+        id: 'likesheng',
+        name: '理科生',
+        role: '田园炼金农夫',
+        sprite: 'likesheng',
+        color: '#f3bd68',
+        homeNode: 'farm_mid',
+        favoriteNodes: ['farm_entry', 'farm_mid', 'farm_steps', 'plaza_south'],
+        bio: '把《牧场物语》和科学炼金结合起来的硬核村民，在农田边支起了翡翠炼金炉。',
+        lines: [
+          '这批灵芝萝卜长势不错，晚上送去客栈加菜。',
+          '刚调出一瓶“灵感药水”，喝了写代码不掉头发。',
+          '溪水流速锁定 8 FPS，物理观感非常舒适。',
+          '来炼金炉边暖和暖和，顺便聊聊数值设计。'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // Image Loader
+    // =========================================================================
+    const images = {};
+    function loadImage(key, src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { images[key] = img; resolve(img); };
+        img.onerror = () => { resolve(null); };
+        img.src = src;
+      });
+    }
+
+    const assetJobs = [
+      loadImage('clean_plate', 'assets/stage2_village_clean_plate.jpg'),
+      loadImage('sprite_aliang', 'assets/sprites/aliang.png'),
+      loadImage('sprite_xiaojunbiao', 'assets/sprites/xiaojunbiao.png'),
+      loadImage('sprite_myf', 'assets/sprites/myf.png'),
+      loadImage('sprite_likesheng', 'assets/sprites/likesheng.png'),
+      ...WALK_NAV.props25d.map(p => loadImage('prop_' + p.id, p.src))
+    ];
+
+    // =========================================================================
+    // Graph Pathfinding (BFS shortest path over calibrated Walk Nav)
+    // =========================================================================
+    const adj = {};
+    Object.keys(WALK_NAV.nodes).forEach(k => adj[k] = []);
+    WALK_NAV.edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+
+    function findPath(startId, goalId) {
+      if (startId === goalId) return [startId];
+      const q = [[startId]];
+      const visited = new Set([startId]);
+      while (q.length) {
+        const path = q.shift();
+        const curr = path[path.length - 1];
+        for (const nxt of adj[curr] || []) {
+          if (nxt === goalId) return [...path, nxt];
+          if (!visited.has(nxt)) {
+            visited.add(nxt);
+            q.push([...path, nxt]);
+          }
+        }
+      }
+      return [startId];
+    }
+
+    function nearestNode(px, py) {
+      let best = 'plaza_south', bestD = Infinity;
+      for (const [id, n] of Object.entries(WALK_NAV.nodes)) {
+        const d = Math.hypot(n.x - px, n.y - py);
+        if (d < bestD) { bestD = d; best = id; }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // State & Agent Simulation
+    // =========================================================================
+    let residents = [];
+    let logs = [];
+    let selectedId = 'aliang';
+    let activeTab = 'residents';
+    let showWalkNav = false;
+    let timeMode = 0; // 0 afternoon, 1 dusk, 2 night
+    let simSpeed = 1;
+    let gameMinutes = 14 * 60 + 20;
+
+    function addLog(html) {
+      const hh = String(Math.floor(gameMinutes / 60) % 24).padStart(2, '0');
+      const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
+      logs.unshift({ time: `${hh}:${mm}`, html });
+      if (logs.length > 40) logs.pop();
+      if (activeTab === 'logs') renderSidebar();
+    }
+
+    function createVillagerState(cfg) {
+      const start = WALK_NAV.nodes[cfg.homeNode] || WALK_NAV.nodes.plaza_south;
+      return {
+        ...cfg,
+        x: start.x + (Math.random() - 0.5) * 14,
+        y: start.y + (Math.random() - 0.5) * 10,
+        currNode: cfg.homeNode || 'plaza_south',
+        path: [],
+        facing: 1,
+        state: 'idle',
+        stateText: `正在${start.label}小憩`,
+        waitTimer: 1.5 + Math.random() * 2.5,
+        walkPhase: Math.random() * 10,
+        bubble: cfg.lines?.[0] || '你好，像素客栈村！',
+        bubbleTimer: 4 + Math.random() * 3,
+        talkCooldown: 4,
+        affinity: {}
+      };
+    }
+
+    function initResidents() {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem('pixel_village_claimed_v2') || '[]'); } catch {}
+      residents = [...DEFAULT_RESIDENTS, ...saved].map(createVillagerState);
+      document.getElementById('popCount').textContent = residents.length;
+      addLog('<strong>系统</strong>：Stage 2 Clean Plate（SHA-256 锁定）与 Stage 4 角色精灵加载完成，像素客栈村开村！');
+    }
+
+    function assignDestination(v, targetNodeId, reason) {
+      const path = findPath(v.currNode, targetNodeId);
+      if (path.length > 1) {
+        v.path = path.slice(1);
+        v.state = 'walking';
+        v.stateText = reason || `正前往${WALK_NAV.nodes[targetNodeId].label}`;
+      } else {
+        v.state = 'idle';
+        v.stateText = `在${WALK_NAV.nodes[targetNodeId].label}驻足`;
+        v.waitTimer = 3.5;
+      }
+    }
+
+    const ENCOUNTER_PAIRS = [
+      (a, b) => [`${b.name}，今晚去仙剑客栈喝一杯？`, `正合我意，${a.name}！顺便聊聊下个版本怎么共建。`],
+      (a, b) => [`${b.name}，听说你刚在开源悬赏榜领了个大活？`, `哈哈是的，${a.name}，有空来工坊一起看设计图！`],
+      (a, b) => [`${b.name}，村里这波像素水体和 2.5D 遮挡效果如何？`, `太丝滑了 ${a.name}，等更多群友认领角色就热闹了！`],
+      (a, b) => [`${b.name}，我刚在田边采了新草药，要不要试试？`, `好啊 ${a.name}，别把客栈屋顶炸飞就行！`]
+    ];
+
+    function updateSimulation(dt) {
+      const scaledDt = dt * simSpeed;
+      gameMinutes = (gameMinutes + scaledDt * 2.2) % (24 * 60);
+
+      for (const v of residents) {
+        if (v.bubbleTimer > 0) v.bubbleTimer -= scaledDt;
+        if (v.talkCooldown > 0) v.talkCooldown -= scaledDt;
+
+        if (v.state === 'walking' && v.path.length > 0) {
+          const targetId = v.path[0];
+          const target = WALK_NAV.nodes[targetId];
+          const dx = target.x - v.x;
+          const dy = target.y - v.y;
+          const dist = Math.hypot(dx, dy);
+          const speed = 56;
+          if (dist < 4) {
+            v.x = target.x;
+            v.y = target.y;
+            v.currNode = targetId;
+            v.path.shift();
+            if (v.path.length === 0) {
+              v.state = 'idle';
+              v.waitTimer = 3.5 + Math.random() * 4.5;
+              v.stateText = `正在${target.label}活动`;
+              if (Math.random() < 0.55) {
+                v.bubble = v.lines[Math.floor(Math.random() * v.lines.length)];
+                v.bubbleTimer = 4.5;
+              }
+            }
+          } else {
+            const step = Math.min(dist, speed * scaledDt);
+            v.x += (dx / dist) * step;
+            v.y += (dy / dist) * step;
+            if (Math.abs(dx) > 0.5) v.facing = dx >= 0 ? 1 : -1;
+            v.walkPhase += scaledDt * 9;
+          }
+        } else {
+          v.waitTimer -= scaledDt;
+          if (v.waitTimer <= 0) {
+            const pool = Math.random() < 0.65 && v.favoriteNodes?.length
+              ? v.favoriteNodes
+              : Object.keys(WALK_NAV.nodes);
+            const nextNode = pool[Math.floor(Math.random() * pool.length)];
+            assignDestination(v, nextNode);
+          }
+        }
+      }
+
+      // Autonomous Agent encounters
+      for (let i = 0; i < residents.length; i++) {
+        for (let j = i + 1; j < residents.length; j++) {
+          const a = residents[i], b = residents[j];
+          if (a.talkCooldown > 0 || b.talkCooldown > 0) continue;
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 52) {
+            const pair = ENCOUNTER_PAIRS[Math.floor(Math.random() * ENCOUNTER_PAIRS.length)](a, b);
+            a.bubble = pair[0]; a.bubbleTimer = 5.2; a.talkCooldown = 18;
+            b.bubble = pair[1]; b.bubbleTimer = 5.2; b.talkCooldown = 18;
+            a.facing = b.x >= a.x ? 1 : -1;
+            b.facing = a.x >= b.x ? 1 : -1;
+            a.affinity[b.name] = (a.affinity[b.name] || 1) + 1;
+            b.affinity[a.name] = (b.affinity[a.name] || 1) + 1;
+            const loc = WALK_NAV.nodes[a.currNode]?.label || '村中';
+            addLog(`<strong>${a.name}</strong> 与 <strong>${b.name}</strong> 在${loc}偶遇：“${pair[0]}”`);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // Stepped 8-FPS Dynamic Pixel Water + Drifting Peach Petals
+    // =========================================================================
+    const WATER_RIPPLES = [
+      { x: 1270, y: 385, len: 24 }, { x: 1185, y: 468, len: 28 }, { x: 1125, y: 510, len: 22 },
+      { x: 1095, y: 542, len: 20 }, { x: 960, y: 618, len: 26 },  { x: 890, y: 662, len: 24 },
+      { x: 805, y: 705, len: 30 },  { x: 745, y: 734, len: 22 },  { x: 1230, y: 425, len: 18 }
+    ];
+    const PETALS = Array.from({ length: 22 }, () => ({
+      x: Math.random() * 1344,
+      y: Math.random() * 756,
+      vx: 10 + Math.random() * 14,
+      vy: 6 + Math.random() * 10,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawSteppedWater(ctx, elapsedSec) {
+      // Lock water animation to 8 FPS (Cayden Stage 4 spec: 7-9 FPS stepped pixel water)
+      const frame = Math.floor(elapsedSec * 8);
+      ctx.save();
+      // Waterfall stepped foam streaks
+      const wfX = 1212, wfY = 402;
+      for (let i = 0; i < 6; i++) {
+        const oy = ((frame * 4 + i * 7) % 34);
+        ctx.fillStyle = (i + frame) % 2 === 0 ? 'rgba(235, 252, 255, 0.85)' : 'rgba(176, 234, 245, 0.72)';
+        ctx.fillRect(wfX + i * 6, wfY + oy, 3, 7);
+      }
+      // Workshop waterwheel splash
+      for (let i = 0; i < 4; i++) {
+        const sx = 800 + ((frame * 3 + i * 7) % 24);
+        const sy = 232 + ((frame + i) % 3) * 3;
+        ctx.fillStyle = 'rgba(230, 250, 255, 0.8)';
+        ctx.fillRect(sx, sy, 4, 2);
+      }
+      // Stream stepped sparkles & foam lines
+      WATER_RIPPLES.forEach((r, idx) => {
+        const shift = ((frame + idx * 2) % 8) * 2;
+        const rx = Math.round(r.x - shift);
+        const ry = Math.round(r.y + shift * 0.5);
+        ctx.fillStyle = 'rgba(235, 253, 255, 0.78)';
+        ctx.fillRect(rx, ry, r.len, 2);
+        ctx.fillStyle = 'rgba(128, 214, 226, 0.55)';
+        ctx.fillRect(rx + 4, ry + 3, Math.max(8, r.len - 8), 2);
+      });
+      ctx.restore();
+    }
+
+    function drawPetals(ctx, dt) {
+      ctx.save();
+      for (const p of PETALS) {
+        p.x = (p.x + p.vx * dt) % 1344;
+        p.y = (p.y + p.vy * dt + Math.sin(p.phase + p.x * 0.02) * 0.3) % 756;
+        ctx.fillStyle = '#f8b9cb';
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 2);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // Canvas Rendering (Clean Plate + 8-FPS Water + Y-Sort 2.5D Props & NPCs)
+    // =========================================================================
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    let viewScale = 1, panX = 0, panY = 0;
+    function fitCanvas() {
+      const wrap = document.getElementById('stageWrap');
+      const availW = wrap.clientWidth - 24;
+      const availH = wrap.clientHeight - 24;
+      const s = Math.min(availW / 1344, availH / 756);
+      canvas.style.width = `${Math.round(1344 * s * viewScale)}px`;
+      canvas.style.height = `${Math.round(756 * s * viewScale)}px`;
+      canvas.style.transform = `translate(${panX}px, ${panY}px)`;
+    }
+    window.addEventListener('resize', fitCanvas);
+
+    function drawBubble(ctx, x, y, text) {
+      ctx.save();
+      ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+      const padX = 9, maxW = 190;
+      const lines = [];
+      let line = '';
+      for (const ch of text) {
+        if (ctx.measureText(line + ch).width > maxW) { lines.push(line); line = ch; }
+        else line += ch;
+      }
+      if (line) lines.push(line);
+      const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+      const h = lines.length * 16 + 10;
+      const bx = Math.max(8, Math.min(1344 - w - 8, Math.round(x - w / 2)));
+      const by = Math.max(8, Math.round(y - h - 10));
+
+      ctx.fillStyle = 'rgba(253, 248, 238, 0.96)';
+      ctx.strokeStyle = '#2b1d20';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, h, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#2b1d20';
+      lines.forEach((l, i) => ctx.fillText(l, bx + padX, by + 16 + i * 16));
+      ctx.restore();
+    }
+
+    function renderFrame(elapsedSec, dt) {
+      ctx.clearRect(0, 0, 1344, 756);
+
+      // 1. Stage 2 Clean Plate
+      if (images.clean_plate) {
+        ctx.drawImage(images.clean_plate, 0, 0, 1344, 756);
+      } else {
+        ctx.fillStyle = '#26202d';
+        ctx.fillRect(0, 0, 1344, 756);
+      }
+
+      // 2. Stage 4 Stepped 8-FPS Dynamic Pixel Water
+      drawSteppedWater(ctx, elapsedSec);
+
+      // 3. Optional Walk Nav Debug Layer
+      if (showWalkNav) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(105, 201, 141, 0.78)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        for (const [a, b] of WALK_NAV.edges) {
+          const na = WALK_NAV.nodes[a], nb = WALK_NAV.nodes[b];
+          ctx.beginPath(); ctx.moveTo(na.x, na.y); ctx.lineTo(nb.x, nb.y); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        for (const [id, n] of Object.entries(WALK_NAV.nodes)) {
+          ctx.fillStyle = '#2ecc71';
+          ctx.beginPath(); ctx.arc(n.x, n.y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#142018'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.font = '10px sans-serif';
+          ctx.fillStyle = 'rgba(20, 16, 24, 0.85)';
+          ctx.fillRect(n.x + 7, n.y - 8, ctx.measureText(n.label).width + 6, 14);
+          ctx.fillStyle = '#b9f5cc';
+          ctx.fillText(n.label, n.x + 10, n.y + 2);
+        }
+        ctx.restore();
+      }
+
+      // 4. Unified 2.5D Y-Sort Queue (Stage 3 Binary-Alpha Props + Stage 4 Villagers)
+      const renderables = [];
+      for (const p of WALK_NAV.props25d) {
+        renderables.push({ kind: 'prop', y: p.y, data: p });
+      }
+      for (const v of residents) {
+        renderables.push({ kind: 'villager', y: v.y, data: v });
+      }
+      renderables.sort((a, b) => a.y - b.y);
+
+      for (const item of renderables) {
+        if (item.kind === 'prop') {
+          const p = item.data;
+          const img = images['prop_' + p.id];
+          if (!img) continue;
+          const dw = Math.round(img.width * p.scale);
+          const dh = Math.round(img.height * p.scale);
+          // Subtle grounded shadow
+          ctx.fillStyle = 'rgba(35, 22, 42, 0.25)';
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y - 3, dw * 0.36, Math.max(6, dh * 0.12), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.drawImage(img, Math.round(p.x - dw / 2), Math.round(p.y - dh + 6), dw, dh);
+        } else {
+          const v = item.data;
+          const img = images['sprite_' + v.sprite] || images.sprite_aliang;
+          const isWalking = v.state === 'walking';
+          const bob = isWalking ? Math.abs(Math.sin(v.walkPhase)) * 4 : Math.sin(elapsedSec * 2.5 + v.x) * 1;
+          const drawH = 66;
+          const drawW = img ? Math.round(img.width * (drawH / img.height)) : 40;
+
+          // Selection ring
+          if (v.id === selectedId) {
+            ctx.save();
+            ctx.strokeStyle = '#f3bd68';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(v.x, v.y, 20, 9, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Soft indigo ground shadow
+          ctx.fillStyle = 'rgba(36, 25, 48, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(v.x, v.y, 15, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (img) {
+            ctx.save();
+            ctx.translate(Math.round(v.x), Math.round(v.y - bob));
+            if (v.facing < 0) ctx.scale(-1, 1);
+            ctx.drawImage(img, -Math.round(drawW / 2), -drawH + 4, drawW, drawH);
+            ctx.restore();
+          }
+
+          // Nameplate
+          ctx.save();
+          ctx.font = 'bold 11px -apple-system, "PingFang SC", sans-serif';
+          const tw = ctx.measureText(v.name).width;
+          const nx = Math.round(v.x - tw / 2 - 6);
+          const ny = Math.round(v.y + 7);
+          ctx.fillStyle = 'rgba(26, 19, 31, 0.85)';
+          ctx.strokeStyle = v.color || '#f3bd68';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(nx, ny, tw + 12, 17, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fff7eb';
+          ctx.fillText(v.name, nx + 6, ny + 12);
+          ctx.restore();
+        }
+      }
+
+      // 5. Speech bubbles on top of 2.5D props
+      for (const v of residents) {
+        if (v.bubbleTimer > 0 && v.bubble) {
+          drawBubble(ctx, v.x, v.y - 70, v.bubble);
+        }
+      }
+
+      // 6. Drifting peach petals
+      drawPetals(ctx, dt);
+
+      // 7. Time-of-day atmospheric tint + glowing lanterns
+      if (timeMode === 1) {
+        ctx.fillStyle = 'rgba(218, 108, 62, 0.16)';
+        ctx.fillRect(0, 0, 1344, 756);
+      } else if (timeMode === 2) {
+        ctx.fillStyle = 'rgba(22, 24, 58, 0.42)';
+        ctx.fillRect(0, 0, 1344, 756);
+        const lanterns = [
+          [285, 222], [335, 192], [385, 155], [435, 190], [490, 215],
+          [222, 270], [875, 428], [540, 480], [1090, 260]
+        ];
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (const [lx, ly] of lanterns) {
+          const g = ctx.createRadialGradient(lx, ly, 4, lx, ly, 75);
+          g.addColorStop(0, 'rgba(255, 196, 102, 0.65)');
+          g.addColorStop(0.5, 'rgba(235, 120, 56, 0.22)');
+          g.addColorStop(1, 'rgba(235, 120, 56, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(lx, ly, 75, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // Sidebar UI & Interactions
+    // =========================================================================
+    function renderSidebar() {
+      const box = document.getElementById('sideBody');
+      if (activeTab === 'residents') {
+        box.innerHTML = residents.map(v => {
+          const isSel = v.id === selectedId;
+          const rels = Object.entries(v.affinity).map(([k, val]) => `<span class="tag">🤝 ${k} +${val}</span>`).join('');
+          return `
+            <div class="card ${isSel ? 'selected' : ''}" data-select="${v.id}">
+              <div class="res-head">
+                <div class="res-avatar"><img src="assets/sprites/${v.sprite}.png" alt="${v.name}" /></div>
+                <div>
+                  <div class="res-name">${v.name}</div>
+                  <div class="res-role">${v.role}</div>
+                </div>
+              </div>
+              <div class="res-status">${v.stateText}</div>
+              <div class="res-status" style="color:#d4c6dc;">${v.bio}</div>
+              ${rels ? `<div class="tag-row">${rels}</div>` : ''}
+              ${isSel ? `
+                <div class="cmd-grid">
+                  <button class="cmd-btn" data-go="inn_yard">🏮 去仙剑客栈</button>
+                  <button class="cmd-btn" data-go="workshop_yard">🛠️ 去开源工坊</button>
+                  <button class="cmd-btn" data-go="farm_entry">🧪 去炼金农田</button>
+                  <button class="cmd-btn" data-go="bridge_top">🌉 去溪上拱桥</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        box.innerHTML = logs.map(l => `
+          <div class="log-item">
+            <div class="log-time">${l.time}</div>
+            <div>${l.html}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('sideBody').addEventListener('click', (e) => {
+      const goBtn = e.target.closest('button[data-go]');
+      if (goBtn) {
+        const v = residents.find(r => r.id === selectedId);
+        if (v) {
+          assignDestination(v, goBtn.dataset.go, `收到指令，前往${WALK_NAV.nodes[goBtn.dataset.go].label}`);
+          v.bubble = `好嘞，这就去${WALK_NAV.nodes[goBtn.dataset.go].label}！`;
+          v.bubbleTimer = 3.5;
+          renderSidebar();
+        }
+        return;
+      }
+      const card = e.target.closest('.card[data-select]');
+      if (card) {
+        selectedId = card.dataset.select;
+        renderSidebar();
+      }
+    });
+
+    document.querySelectorAll('.side-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.side-tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderSidebar();
+      });
+    });
+
+    // Canvas click (select villager or send selected villager to nearest Walk Nav node)
+    let isDragging = false, dragMoved = false, lastMX = 0, lastMY = 0;
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true; dragMoved = false; lastMX = e.clientX; lastMY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => isDragging = false);
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+      if (Math.hypot(dx, dy) > 3) dragMoved = true;
+      panX += dx; panY += dy;
+      lastMX = e.clientX; lastMY = e.clientY;
+      fitCanvas();
+    });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      viewScale = Math.max(0.85, Math.min(2.4, viewScale - e.deltaY * 0.001));
+      fitCanvas();
+    }, { passive: false });
+
+    canvas.addEventListener('click', (e) => {
+      if (dragMoved) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (1344 / rect.width);
+      const my = (e.clientY - rect.top) * (756 / rect.height);
+      for (const v of residents) {
+        if (Math.hypot(mx - v.x, my - (v.y - 28)) < 34) {
+          selectedId = v.id;
+          activeTab = 'residents';
+          document.querySelectorAll('.side-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'residents'));
+          renderSidebar();
+          return;
+        }
+      }
+      const sel = residents.find(r => r.id === selectedId);
+      if (sel) {
+        const dest = nearestNode(mx, my);
+        assignDestination(sel, dest, `正在步行前往${WALK_NAV.nodes[dest].label}`);
+        sel.bubble = `去${WALK_NAV.nodes[dest].label}转转~`;
+        sel.bubbleTimer = 3.0;
+        renderSidebar();
+      }
+    });
+
+    // Toolbar controls
+    document.getElementById('btnWalkNav').addEventListener('click', (e) => {
+      showWalkNav = !showWalkNav;
+      e.currentTarget.classList.toggle('active', showWalkNav);
+    });
+    const TIME_LABELS = ['🌅 午后暖光', '🌇 黄昏晚霞', '🏮 夜晚灯火'];
+    document.getElementById('btnTime').addEventListener('click', (e) => {
+      timeMode = (timeMode + 1) % 3;
+      e.currentTarget.textContent = TIME_LABELS[timeMode];
+      e.currentTarget.classList.toggle('active', timeMode !== 0);
+    });
+    document.getElementById('btnSpeed').addEventListener('click', (e) => {
+      simSpeed = simSpeed === 1 ? 2.5 : 1;
+      e.currentTarget.textContent = simSpeed === 1 ? '⚡ 1× 速度' : '⚡ 2.5× 加速';
+      e.currentTarget.classList.toggle('active', simSpeed > 1);
+    });
+    document.getElementById('btnPipeline').addEventListener('click', () => {
+      document.getElementById('pipelineModal').classList.add('open');
+    });
+    document.getElementById('btnClaim').addEventListener('click', () => {
+      document.getElementById('claimJsonOut').style.display = 'none';
+      document.getElementById('claimModal').classList.add('open');
+    });
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+    });
+
+    document.getElementById('submitClaim').addEventListener('click', () => {
+      const name = document.getElementById('fName').value.trim();
+      const role = document.getElementById('fRole').value.trim() || '自由冒险者';
+      const sprite = document.getElementById('fSprite').value;
+      const bio = document.getElementById('fBio').value.trim() || '刚搬进像素客栈村的新群友，对一切都充满好奇。';
+      if (!name) { alert('请先填写你的群昵称或角色名'); return; }
+      const entry = {
+        id: 'u_' + Date.now(),
+        name, role, sprite,
+        color: '#f3bd68',
+        homeNode: 'plaza_south',
+        favoriteNodes: ['inn_yard', 'plaza_west', 'workshop_yard', 'bridge_top'],
+        bio,
+        lines: [`大家好，我是新来的${role}${name}！`, bio]
+      };
+      const v = createVillagerState(entry);
+      residents.push(v);
+      selectedId = v.id;
+      try {
+        const prev = JSON.parse(localStorage.getItem('pixel_village_claimed_v2') || '[]');
+        prev.push(entry);
+        localStorage.setItem('pixel_village_claimed_v2', JSON.stringify(prev));
+      } catch {}
+      document.getElementById('popCount').textContent = residents.length;
+      addLog(`<strong>${name}</strong>（${role}）正式认领角色并空降像素客栈村！`);
+      renderSidebar();
+      const out = document.getElementById('claimJsonOut');
+      out.textContent = JSON.stringify(entry, null, 2);
+      out.style.display = 'block';
+    });
+
+    // =========================================================================
+    // Main Loop
+    // =========================================================================
+    initResidents();
+    renderSidebar();
+    fitCanvas();
+
+    let lastTime = performance.now();
+    let uiTick = 0;
+    Promise.all(assetJobs).then(() => {
+      function loop(now) {
+        const dt = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+        updateSimulation(dt);
+        renderFrame(now / 1000, dt);
+
+        uiTick += dt;
+        if (uiTick > 1.2) {
+          uiTick = 0;
+          const hh = String(Math.floor(gameMinutes / 60) % 24).padStart(2, '0');
+          const mm = String(Math.floor(gameMinutes % 60)).padStart(2, '0');
+          const period = gameMinutes < 720 ? '辰时' : gameMinutes < 1020 ? '午时' : gameMinutes < 1200 ? '酉时' : '戌时';
+          document.getElementById('clockDisplay').textContent = `${period} · ${hh}:${mm}`;
+          if (activeTab === 'residents') renderSidebar();
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

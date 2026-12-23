@@ -1,0 +1,119 @@
+{
+  "villageName": "像素客栈村 · Pixel Village",
+  "version": "0.1.0",
+  "residents": [
+    {
+      "id": "aliang",
+      "name": "阿良",
+      "title": "仙剑客栈掌柜",
+      "claimedBy": "阿良",
+      "status": "claimed",
+      "personality": ["热心肠", "点子王", "怀旧派"],
+      "bio": "从小痴迷《仙剑客栈》和《牧场物语》，一手拍板建起了村里第一座暖木客栈，梦想把群友们都拉进村里当 NPC。",
+      "homeZone": "inn",
+      "favoriteSpots": ["inn", "plaza", "tea_stall"],
+      "palette": {
+        "hair": "#3b2824",
+        "clothes": "#c95b42",
+        "accent": "#f2c166",
+        "skin": "#f5cfa8"
+      },
+      "catchphrases": [
+        "客官里边请！今天新炒了一盘像素青菜！",
+        "大家各搞各的擅长的，这村子很快就能成网游！",
+        "谁来帮我看看客栈二楼的灯笼挂歪没？",
+        "有没有人想来认领隔壁打铁铺的老板？"
+      ]
+    },
+    {
+      "id": "xiaojunbiao",
+      "name": "肖俊飙",
+      "title": "元宇宙布道师",
+      "claimedBy": "肖俊飙",
+      "status": "claimed",
+      "personality": ["乐天派", "社牛", "脑洞大"],
+      "bio": "坚信群友每人认领一个角色就能直接实现元宇宙。每天在茶摊和村口广场之间来回串门，专职拉新和活跃气氛。",
+      "homeZone": "tea_stall",
+      "favoriteSpots": ["tea_stall", "plaza", "bridge"],
+      "palette": {
+        "hair": "#252630",
+        "clothes": "#3f7ea6",
+        "accent": "#8fd3e8",
+        "skin": "#f0c49a"
+      },
+      "catchphrases": [
+        "做个大的！全群进村直接元宇宙！",
+        "刚在桥头遇到好几个熟人，村里越来越热闹了～",
+        "老板，来壶大碗茶，顺便聊聊下个版本加啥建筑！",
+        "这小桥流水，像素味儿太正了！"
+      ]
+    },
+    {
+      "id": "myf",
+      "name": "M_Y_F",
+      "title": "工坊架构师 · 开源村长",
+      "claimedBy": "M_Y_F",
+      "status": "claimed",
+      "personality": ["实干派", "Build in Public", "Agent控"],
+      "bio": "奉行「先做一个出来看看大家能发挥出什么想象力」，负责给村里的每个 NPC 装上 Agent 大脑，并把整个建村过程开源共建。",
+      "homeZone": "workshop",
+      "favoriteSpots": ["workshop", "inn", "plaza"],
+      "palette": {
+        "hair": "#2c242b",
+        "clothes": "#4e7a5b",
+        "accent": "#d9e8a8",
+        "skin": "#f4cca6"
+      },
+      "catchphrases": [
+        "Build in public！今天又合了一个新村民的 PR。",
+        "正在调试村民的 Agent 记忆模块，别剧透～",
+        "群策群力，开源共建，欢迎大家来提 Issue！",
+        "先跑通 MVP，后面直接上 5.25x 精绘底图！"
+      ]
+    },
+    {
+      "id": "likeshang",
+      "name": "理科生",
+      "title": "田园炼金农夫",
+      "claimedBy": "主播 理科生",
+      "status": "claimed",
+      "personality": ["严谨", "种田狂魔", "冷幽默"],
+      "bio": "被全群 @ 出来干大事的核心技术担当，平时喜欢用严谨的数学公式研究像素农田的灌溉效率与客栈菜单配方。",
+      "homeZone": "farm",
+      "favoriteSpots": ["farm", "bridge", "workshop"],
+      "palette": {
+        "hair": "#303342",
+        "clothes": "#7c5c96",
+        "accent": "#e8c87d",
+        "skin": "#f2cba5"
+      },
+      "catchphrases": [
+        "按 2:1 等距透视算，这片菜地还能多塞三垄萝卜。",
+        "又被 @ 了，让我先给地浇完水再写代码。",
+        "客栈的菜不够了？我刚收了一批像素南瓜！",
+        "用 Three.js 灰盒锁结构，透视误差 0.000px！"
+      ]
+    },
+    {
+      "id": "unclaimed_1",
+      "name": "神秘书生（待认领）",
+      "title": "村口说书人",
+      "claimedBy": null,
+      "status": "open",
+      "personality": ["博学", "爱听八卦"],
+      "bio": "这个角色正在等待有缘群友认领！你可以点击右上角「+ 认领角色」创建属于你的专属村民。",
+      "homeZone": "plaza",
+      "favoriteSpots": ["plaza", "bridge", "tea_stall"],
+      "palette": {
+        "hair": "#473b35",
+        "clothes": "#8c7a6b",
+        "accent": "#e6d8c3",
+        "skin": "#f3cea9"
+      },
+      "catchphrases": [
+        "听说这村子刚开张，欢迎新朋友来认领角色！",
+        "欲知后事如何，请点击右上角加入像素村～"
+      ]
+    }
+  ]
+}
