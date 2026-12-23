@@ -71,14 +71,14 @@
       "zone": "workshop"
     },
     "workshop_yard": {
-      "x": 1005,
-      "y": 300,
+      "x": 995,
+      "y": 324,
       "label": "开源工坊前院",
       "zone": "workshop"
     },
     "workshop_forge": {
       "x": 1075,
-      "y": 280,
+      "y": 295,
       "label": "工坊锻炉台",
       "zone": "workshop"
     },
@@ -101,20 +101,20 @@
       "zone": "farm"
     },
     "bridge_west": {
-      "x": 925,
-      "y": 525,
+      "x": 935,
+      "y": 545,
       "label": "拱桥西头",
       "zone": "bridge"
     },
     "bridge_top": {
       "x": 1025,
-      "y": 562,
+      "y": 592,
       "label": "溪上木拱桥",
       "zone": "bridge"
     },
     "east_bank": {
       "x": 1135,
-      "y": 635,
+      "y": 648,
       "label": "溪东赏花岸",
       "zone": "stream"
     },
@@ -215,96 +215,6 @@
       "east_willow"
     ]
   ],
-  "water_zones": [
-    {
-      "type": "waterfall",
-      "x": 1208,
-      "y": 400,
-      "w": 46,
-      "h": 42
-    },
-    {
-      "type": "splash",
-      "x": 798,
-      "y": 228,
-      "w": 36,
-      "h": 26
-    },
-    {
-      "type": "stream",
-      "points": [
-        [
-          1340,
-          340
-        ],
-        [
-          1245,
-          395
-        ],
-        [
-          1185,
-          445
-        ],
-        [
-          1120,
-          490
-        ],
-        [
-          1055,
-          535
-        ],
-        [
-          1125,
-          565
-        ],
-        [
-          1210,
-          505
-        ],
-        [
-          1305,
-          435
-        ],
-        [
-          1344,
-          395
-        ]
-      ]
-    },
-    {
-      "type": "stream",
-      "points": [
-        [
-          985,
-          590
-        ],
-        [
-          890,
-          635
-        ],
-        [
-          775,
-          695
-        ],
-        [
-          680,
-          756
-        ],
-        [
-          820,
-          756
-        ],
-        [
-          935,
-          700
-        ],
-        [
-          1035,
-          635
-        ]
-      ]
-    }
-  ],
   "props_25d": [
     {
       "id": "tea_table",
@@ -317,25 +227,25 @@
     {
       "id": "alchemy_stove",
       "file": "assets/props/alchemy_stove.png",
-      "x": 540,
-      "y": 498,
+      "x": 560,
+      "y": 518,
       "scale": 0.66,
       "label": "田园炼金炉"
     },
     {
       "id": "noticeboard",
       "file": "assets/props/noticeboard.png",
-      "x": 890,
-      "y": 475,
-      "scale": 0.72,
+      "x": 932,
+      "y": 445,
+      "scale": 0.84,
       "label": "开源悬赏榜"
     },
     {
       "id": "peach_tree",
       "file": "assets/props/peach_tree.png",
-      "x": 605,
-      "y": 588,
-      "scale": 0.82,
+      "x": 850,
+      "y": 582,
+      "scale": 0.8,
       "label": "前景桃花树（2.5D 遮挡）"
     }
   ]
