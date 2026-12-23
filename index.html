@@ -607,42 +607,44 @@
         hasWater: true,
         lanterns: [[285,222],[335,192],[385,155],[435,190],[490,215],[222,270],[932,410],[560,502],[1090,260]],
         nodes: {
-          inn_porch:      { x: 350, y: 320, label: '仙剑客栈廊下' },
-          inn_yard:       { x: 430, y: 335, label: '客栈庭院' },
-          inn_peach:      { x: 495, y: 318, label: '庭院桃花树下' },
-          moon_gate:      { x: 565, y: 348, label: '月亮门' },
-          gate_outside:   { x: 625, y: 388, label: '客栈门前' },
-          plaza_north:    { x: 730, y: 345, label: '广场北口' },
-          north_trail:    { x: 730, y: 235, label: '北山石阶' },
-          plaza_west:     { x: 675, y: 435, label: '广场西侧茶席' },
-          plaza_south:    { x: 755, y: 505, label: '古井南侧' },
-          plaza_east:     { x: 850, y: 435, label: '广场东侧' },
-          workshop_road:  { x: 910, y: 365, label: '工坊石径' },
-          workshop_yard:  { x: 995, y: 324, label: '开源工坊前院' },
-          workshop_forge: { x: 1075, y: 295, label: '工坊锻炉台' },
-          farm_entry:     { x: 595, y: 492, label: '炼金炉与农棚' },
-          farm_mid:       { x: 495, y: 552, label: '草药田埂' },
-          farm_steps:     { x: 385, y: 562, label: '田园木门' },
-          bridge_west:    { x: 935, y: 545, label: '拱桥西头' },
-          bridge_top:     { x: 1025, y: 592, label: '溪上木拱桥' },
-          east_bank:      { x: 1135, y: 648, label: '溪东赏花岸' },
-          east_willow:    { x: 1220, y: 585, label: '柳荫溪畔' }
+          inn_porch:      { x: 345, y: 332, label: '仙剑客栈廊下' },
+          inn_yard:       { x: 438, y: 348, label: '客栈青石院' },
+          inn_gate_in:    { x: 522, y: 346, label: '院内月亮门' },
+          moon_gate:      { x: 562, y: 356, label: '月亮门洞' },
+          gate_outside:   { x: 616, y: 388, label: '客栈门前' },
+          plaza_north:    { x: 730, y: 342, label: '广场北口' },
+          north_trail:    { x: 730, y: 238, label: '北山石阶' },
+          plaza_ne:       { x: 835, y: 362, label: '广场东北口' },
+          plaza_west:     { x: 688, y: 442, label: '广场西侧' },
+          plaza_south:    { x: 758, y: 506, label: '古井南侧' },
+          plaza_east:     { x: 862, y: 438, label: '广场东侧' },
+          workshop_road:  { x: 910, y: 362, label: '工坊石径' },
+          workshop_entry: { x: 972, y: 330, label: '工坊入口' },
+          workshop_yard:  { x: 1022, y: 304, label: '开源工坊前院' },
+          farm_entry:     { x: 618, y: 496, label: '炼金炉前空地' },
+          farm_south:     { x: 662, y: 546, label: '农田东侧小路' },
+          bridge_west:    { x: 948, y: 528, label: '木拱桥西口' },
+          bridge_top:     { x: 1032, y: 558, label: '溪上木拱桥面' },
+          bridge_east:    { x: 1106, y: 608, label: '木拱桥东口' },
+          east_bank:      { x: 1168, y: 640, label: '溪东赏花岸' },
+          east_willow:    { x: 1228, y: 588, label: '柳荫溪畔' }
         },
         edges: [
-          ['inn_porch','inn_yard'],['inn_yard','inn_peach'],['inn_yard','moon_gate'],
-          ['inn_peach','moon_gate'],['moon_gate','gate_outside'],['gate_outside','plaza_north'],
-          ['gate_outside','plaza_west'],['plaza_north','north_trail'],['plaza_north','plaza_east'],
-          ['plaza_west','plaza_south'],['plaza_west','farm_entry'],['plaza_south','plaza_east'],
+          ['inn_porch','inn_yard'],['inn_yard','inn_gate_in'],['inn_gate_in','moon_gate'],
+          ['moon_gate','gate_outside'],['gate_outside','plaza_north'],['gate_outside','plaza_west'],
+          ['plaza_north','north_trail'],['plaza_north','plaza_ne'],['plaza_ne','plaza_east'],
+          ['plaza_ne','workshop_road'],['plaza_west','plaza_south'],['plaza_west','farm_entry'],
+          ['farm_entry','farm_south'],['farm_south','plaza_south'],['plaza_south','plaza_east'],
           ['plaza_south','bridge_west'],['plaza_east','workshop_road'],['plaza_east','bridge_west'],
-          ['workshop_road','workshop_yard'],['workshop_yard','workshop_forge'],
-          ['farm_entry','farm_mid'],['farm_mid','farm_steps'],
-          ['bridge_west','bridge_top'],['bridge_top','east_bank'],['east_bank','east_willow']
+          ['workshop_road','workshop_entry'],['workshop_entry','workshop_yard'],
+          ['bridge_west','bridge_top'],['bridge_top','bridge_east'],['bridge_east','east_bank'],
+          ['east_bank','east_willow']
         ],
         props: [
-          { uid: 'p1', repoId: 'tea_table',     label: '露天茶席',   x: 648, y: 462, scale: 0.64 },
-          { uid: 'p2', repoId: 'alchemy_stove', label: '田园炼金炉', x: 560, y: 518, scale: 0.66 },
-          { uid: 'p3', repoId: 'noticeboard',   label: '开源悬赏榜', x: 932, y: 445, scale: 0.84 },
-          { uid: 'p4', repoId: 'peach_tree',    label: '前景桃花树', x: 850, y: 582, scale: 0.80 }
+          { uid: 'p1', repoId: 'tea_table',     label: '露天茶席',   x: 582, y: 442, scale: 0.62 },
+          { uid: 'p2', repoId: 'alchemy_stove', label: '田园炼金炉', x: 538, y: 496, scale: 0.64 },
+          { uid: 'p3', repoId: 'noticeboard',   label: '开源悬赏榜', x: 936, y: 442, scale: 0.82 },
+          { uid: 'p4', repoId: 'peach_tree',    label: '前景桃花树', x: 798, y: 616, scale: 0.78 }
         ]
       },
       {
@@ -805,7 +807,7 @@
           lines: ['游戏编辑器工作台上线了，大家可以直接拖道具换背景！', '贴图杂点和桥面坐标都修干净了。', '水车工坊今天刚合了一个新 PR！']
         }),
         makeVillager({
-          id: 'likesheng', name: '理科生', role: '田园炼金农夫', repoId: 'likesheng', color: '#f3bd68', homeNode: 'farm_mid',
+          id: 'likesheng', name: '理科生', role: '田园炼金农夫', repoId: 'likesheng', color: '#f3bd68', homeNode: 'farm_entry',
           bio: '把《牧场物语》和科学炼金结合起来的硬核村民，在农田边支起了翡翠炼金炉。',
           lines: ['这批灵芝萝卜长势不错，晚上送去客栈加菜。', '刚调出一瓶“灵感药水”，喝了写代码不掉头发。', '溪水流速锁定 8 FPS，观感非常舒适。']
         })
@@ -897,6 +899,22 @@
               const nextNode = keys[Math.floor(Math.random() * keys.length)];
               assignDestination(v, nextNode);
             }
+          }
+        }
+      }
+
+      // Soft villager-to-villager collision separation (prevents body overlap)
+      for (let i = 0; i < residents.length; i++) {
+        for (let j = i + 1; j < residents.length; j++) {
+          const a = residents[i], b = residents[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const minSep = 30;
+          if (d > 0.1 && d < minSep) {
+            const push = (minSep - d) * 0.25;
+            const nx = dx / d, ny = dy / d;
+            a.x -= nx * push; a.y -= ny * push * 0.65;
+            b.x += nx * push; b.y += ny * push * 0.65;
           }
         }
       }

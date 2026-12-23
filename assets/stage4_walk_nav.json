@@ -5,124 +5,109 @@
   ],
   "nodes": {
     "inn_porch": {
-      "x": 350,
-      "y": 320,
-      "label": "仙剑客栈廊下",
-      "zone": "inn"
+      "x": 345,
+      "y": 332,
+      "label": "仙剑客栈廊下"
     },
     "inn_yard": {
-      "x": 430,
-      "y": 335,
-      "label": "客栈庭院",
-      "zone": "inn"
+      "x": 438,
+      "y": 348,
+      "label": "客栈青石院"
     },
-    "inn_peach": {
-      "x": 495,
-      "y": 318,
-      "label": "庭院桃花树下",
-      "zone": "inn"
+    "inn_gate_in": {
+      "x": 522,
+      "y": 346,
+      "label": "院内月亮门"
     },
     "moon_gate": {
-      "x": 565,
-      "y": 348,
-      "label": "月亮门",
-      "zone": "inn"
+      "x": 562,
+      "y": 356,
+      "label": "月亮门洞"
     },
     "gate_outside": {
-      "x": 625,
+      "x": 616,
       "y": 388,
-      "label": "客栈门前",
-      "zone": "plaza"
+      "label": "客栈门前"
     },
     "plaza_north": {
       "x": 730,
-      "y": 345,
-      "label": "广场北口",
-      "zone": "plaza"
+      "y": 342,
+      "label": "广场北口"
     },
     "north_trail": {
       "x": 730,
-      "y": 235,
-      "label": "北山石阶",
-      "zone": "north"
+      "y": 238,
+      "label": "北山石阶"
+    },
+    "plaza_ne": {
+      "x": 835,
+      "y": 362,
+      "label": "广场东北口"
     },
     "plaza_west": {
-      "x": 675,
-      "y": 435,
-      "label": "广场西侧茶席",
-      "zone": "plaza"
+      "x": 688,
+      "y": 442,
+      "label": "广场西侧"
     },
     "plaza_south": {
-      "x": 755,
-      "y": 505,
-      "label": "古井南侧",
-      "zone": "plaza"
+      "x": 758,
+      "y": 506,
+      "label": "古井南侧"
     },
     "plaza_east": {
-      "x": 850,
-      "y": 435,
-      "label": "广场东侧",
-      "zone": "plaza"
+      "x": 862,
+      "y": 438,
+      "label": "广场东侧"
     },
     "workshop_road": {
       "x": 910,
-      "y": 365,
-      "label": "工坊石径",
-      "zone": "workshop"
+      "y": 362,
+      "label": "工坊石径"
+    },
+    "workshop_entry": {
+      "x": 972,
+      "y": 330,
+      "label": "工坊入口"
     },
     "workshop_yard": {
-      "x": 995,
-      "y": 324,
-      "label": "开源工坊前院",
-      "zone": "workshop"
-    },
-    "workshop_forge": {
-      "x": 1075,
-      "y": 295,
-      "label": "工坊锻炉台",
-      "zone": "workshop"
+      "x": 1022,
+      "y": 304,
+      "label": "开源工坊前院"
     },
     "farm_entry": {
-      "x": 595,
-      "y": 492,
-      "label": "炼金炉与农棚",
-      "zone": "farm"
+      "x": 618,
+      "y": 496,
+      "label": "炼金炉前空地"
     },
-    "farm_mid": {
-      "x": 495,
-      "y": 552,
-      "label": "草药田埂",
-      "zone": "farm"
-    },
-    "farm_steps": {
-      "x": 385,
-      "y": 562,
-      "label": "田园木门",
-      "zone": "farm"
+    "farm_south": {
+      "x": 662,
+      "y": 546,
+      "label": "农田东侧小路"
     },
     "bridge_west": {
-      "x": 935,
-      "y": 545,
-      "label": "拱桥西头",
-      "zone": "bridge"
+      "x": 948,
+      "y": 528,
+      "label": "木拱桥西口"
     },
     "bridge_top": {
-      "x": 1025,
-      "y": 592,
-      "label": "溪上木拱桥",
-      "zone": "bridge"
+      "x": 1032,
+      "y": 558,
+      "label": "溪上木拱桥面"
+    },
+    "bridge_east": {
+      "x": 1106,
+      "y": 608,
+      "label": "木拱桥东口"
     },
     "east_bank": {
-      "x": 1135,
-      "y": 648,
-      "label": "溪东赏花岸",
-      "zone": "stream"
+      "x": 1168,
+      "y": 640,
+      "label": "溪东赏花岸"
     },
     "east_willow": {
-      "x": 1220,
-      "y": 585,
-      "label": "柳荫溪畔",
-      "zone": "stream"
+      "x": 1228,
+      "y": 588,
+      "label": "柳荫溪畔"
     }
   },
   "edges": [
@@ -132,14 +117,10 @@
     ],
     [
       "inn_yard",
-      "inn_peach"
+      "inn_gate_in"
     ],
     [
-      "inn_yard",
-      "moon_gate"
-    ],
-    [
-      "inn_peach",
+      "inn_gate_in",
       "moon_gate"
     ],
     [
@@ -160,7 +141,15 @@
     ],
     [
       "plaza_north",
+      "plaza_ne"
+    ],
+    [
+      "plaza_ne",
       "plaza_east"
+    ],
+    [
+      "plaza_ne",
+      "workshop_road"
     ],
     [
       "plaza_west",
@@ -169,6 +158,14 @@
     [
       "plaza_west",
       "farm_entry"
+    ],
+    [
+      "farm_entry",
+      "farm_south"
+    ],
+    [
+      "farm_south",
+      "plaza_south"
     ],
     [
       "plaza_south",
@@ -188,19 +185,11 @@
     ],
     [
       "workshop_road",
+      "workshop_entry"
+    ],
+    [
+      "workshop_entry",
       "workshop_yard"
-    ],
-    [
-      "workshop_yard",
-      "workshop_forge"
-    ],
-    [
-      "farm_entry",
-      "farm_mid"
-    ],
-    [
-      "farm_mid",
-      "farm_steps"
     ],
     [
       "bridge_west",
@@ -208,6 +197,10 @@
     ],
     [
       "bridge_top",
+      "bridge_east"
+    ],
+    [
+      "bridge_east",
       "east_bank"
     ],
     [
@@ -219,33 +212,33 @@
     {
       "id": "tea_table",
       "file": "assets/props/tea_table.png",
-      "x": 648,
-      "y": 462,
-      "scale": 0.64,
+      "x": 582,
+      "y": 442,
+      "scale": 0.62,
       "label": "露天茶席"
     },
     {
       "id": "alchemy_stove",
       "file": "assets/props/alchemy_stove.png",
-      "x": 560,
-      "y": 518,
-      "scale": 0.66,
+      "x": 538,
+      "y": 496,
+      "scale": 0.64,
       "label": "田园炼金炉"
     },
     {
       "id": "noticeboard",
       "file": "assets/props/noticeboard.png",
-      "x": 932,
-      "y": 445,
-      "scale": 0.84,
+      "x": 936,
+      "y": 442,
+      "scale": 0.82,
       "label": "开源悬赏榜"
     },
     {
       "id": "peach_tree",
       "file": "assets/props/peach_tree.png",
-      "x": 850,
-      "y": 582,
-      "scale": 0.8,
+      "x": 798,
+      "y": 616,
+      "scale": 0.78,
       "label": "前景桃花树（2.5D 遮挡）"
     }
   ]
