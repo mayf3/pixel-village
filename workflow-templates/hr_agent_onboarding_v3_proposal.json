@@ -1,0 +1,269 @@
+{
+  "definition_key": "hr-agent-onboarding-v1",
+  "display_name": "新员工（Agent）入职与查重审批上线流程 v3",
+  "description": "由 HR 主导的标准新 Agent 入职工作流（v3 升级草案）：先强制结构化查重比对现有 Agent 职责；若命中已有角色重叠，则通过 18765 人工队列发起 Human Request 由老板拍板「复用/升级已有角色（终止新建）」或「仍然新建独立角色」，通过后自动幂等建档、Auth 签发凭据、拉群绑定、同步工作台白名单与首测验收。",
+  "recommended_domain": "hr-agent-onboarding",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "change_mode": "version_upgrade",
+    "target_definition_key": "hr-agent-onboarding-v1",
+    "base_version": 2,
+    "target_version": 3,
+    "upgrade_reason": "新增结构化现有角色查重门禁与重叠 Human Request 拍板出口（支持复用/升级已有角色直接终止新建），并补齐 v3 引擎 4 字段防 422 RETURN 契约。",
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/external-worker/escalate",
+    "assistance_sla_hours": 24,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "proposed_agent_id",
+      "display_name",
+      "role_summary",
+      "write_scope",
+      "target_project"
+    ],
+    "properties": {
+      "proposed_agent_id": { "type": "string", "minLength": 3 },
+      "display_name": { "type": "string", "minLength": 2 },
+      "role_summary": { "type": "string", "minLength": 4 },
+      "write_scope": { "type": "string", "minLength": 2 },
+      "target_project": { "type": "string", "minLength": 2 },
+      "feishu_group_name": { "type": "string" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "hr_intake_and_dedup",
+      "display_name": "1. HR 现有角色查重与岗位草案",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "调用 agent_definition_read(list) 与花名册比对拟建角色 ID 与职责边界。必须输出结构化查重结论（overlap_detected、matched_existing_agents、overlap_summary、recommended_action）。若发现已有角色覆盖全部或大部分职责，标记 overlap_detected=true 并给出复用/升级方案，交由下一步老板人工确认。",
+      "primary_advance_transition_key": "submit_dedup_and_jd",
+      "metadata": {
+        "role_slot": "hr_intake",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "owner_and_overlap_decision",
+      "display_name": "2. 重叠角色 Human Request 拍板与建岗审批",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "核查上一步查重结论。若 overlap_detected=true，必须通过 18765 统一决策卡向人类发起确认请求：展示命中的已有角色清单与职责重叠点，询问「是否复用/升级已有角色，还是仍然新建独立角色」。人类选择复用则走 close_reuse_existing（TERMINATE）并视需要转 agent-role-upgrade-v1；批准新建则走 approve_create_new（ADVANCE）。",
+      "primary_advance_transition_key": "approve_create_new",
+      "metadata": {
+        "role_slot": "owner_approver",
+        "cockpit_port": 18765,
+        "cockpit_path": "/api/external-worker/escalate",
+        "sod_must_differ_from": "hr_intake_and_dedup",
+        "assistance_sla_hours": 24
+      }
+    },
+    {
+      "node_key": "provision_core_and_feishu",
+      "display_name": "3. Agent Core 建档、Auth 签发、拉群绑定与工作台注册",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "仅在老板明确批准新建后按顺序幂等执行：agent_definition_write(create) -> 飞书拉群与 bindings.json 热绑定 -> seed_workspace_agents_md（严守 AGENTS.md <= 150 行）-> register_model_route -> Auth principal 与 MachineClient 凭据签发 -> 个人工作台白名单热注册 -> 更新 HR 花名册。",
+      "primary_advance_transition_key": "complete_provisioning",
+      "metadata": {
+        "role_slot": "hr_provisioner",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "verify_and_handoff",
+      "display_name": "4. 双端只读首测与交付",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "WORKFLOW_CREATOR",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "验证三项通过后完结：agent_definition_read(get) 返回 enabled；飞书群 bindingId 与 workspace 目录就绪；个人工作台 /api/core/agents 可见且只读首测可响应。输出完整入职回执。",
+      "primary_advance_transition_key": "finish_onboarding",
+      "metadata": {
+        "role_slot": "hr_verifier",
+        "preferred_agent": "agt_hr-agent",
+        "assistance_sla_hours": 4
+      }
+    },
+    {
+      "node_key": "onboarded",
+      "display_name": "5. 已正式入职上线",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "onboarded" }
+    },
+    {
+      "node_key": "reused_existing_role",
+      "display_name": "6. 决定复用已有角色（终止新建，可转 agent-role-upgrade-v1）",
+      "order_index": 5,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "reused_existing" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "submit_dedup_and_jd",
+      "display_name": "提交查重报告与岗位草案进入审批",
+      "source_node_key": "hr_intake_and_dedup",
+      "target_node_key": "owner_and_overlap_decision",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "overlap_detected",
+          "matched_existing_agents",
+          "overlap_summary",
+          "recommended_action",
+          "jd_summary"
+        ],
+        "properties": {
+          "overlap_detected": { "type": "boolean" },
+          "matched_existing_agents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "overlap_summary": { "type": "string", "minLength": 1 },
+          "recommended_action": {
+            "type": "string",
+            "enum": ["create_new", "reuse_existing", "upgrade_existing"]
+          },
+          "jd_summary": { "type": "string", "minLength": 4 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "approve_create_new",
+      "display_name": "批准新建独立角色进入建档",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "provision_core_and_feishu",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "approval_note"],
+        "properties": {
+          "decision": { "type": "string", "const": "create_new" },
+          "approval_note": { "type": "string", "minLength": 2 },
+          "human_override_reason": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "close_reuse_existing",
+      "display_name": "拍板复用/升级已有角色并终止新建",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "reused_existing_role",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "target_existing_agent_id",
+          "handoff_to_role_upgrade"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["reuse_existing", "upgrade_existing"]
+          },
+          "target_existing_agent_id": { "type": "string", "minLength": 3 },
+          "handoff_to_role_upgrade": { "type": "boolean" },
+          "decision_note": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "request_jd_revision",
+      "display_name": "退回 HR 补充查重或修订岗位边界",
+      "source_node_key": "owner_and_overlap_decision",
+      "target_node_key": "hr_intake_and_dedup",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "revision_notes"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "revision_notes": { "type": "string", "minLength": 1 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "complete_provisioning",
+      "display_name": "建档与绑定完成进入首测",
+      "source_node_key": "provision_core_and_feishu",
+      "target_node_key": "verify_and_handoff",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent_id", "principal_id", "workspace_path"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 3 },
+          "principal_id": { "type": "string", "minLength": 4 },
+          "workspace_path": { "type": "string", "minLength": 2 },
+          "chat_id": { "type": "string" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "finish_onboarding",
+      "display_name": "双端只读首测通过正式上线",
+      "source_node_key": "verify_and_handoff",
+      "target_node_key": "onboarded",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent_id", "principal_id", "smoke_verified"],
+        "properties": {
+          "agent_id": { "type": "string", "minLength": 3 },
+          "principal_id": { "type": "string", "minLength": 4 },
+          "smoke_verified": { "type": "boolean", "const": true }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

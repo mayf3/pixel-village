@@ -1,0 +1,192 @@
+{
+  "definition_key": "pv_release_deploy_v1",
+  "display_name": "Pixel Village 独立上线与探活回滚流 v1",
+  "description": "Pixel Village 独立上线流：preflight(village-qa-auditor 跑主干门禁) -> deploy(village-release-ops 备份 SQLite、执行 deploy_web.sh --village-only 与 setup_prod_api.sh) -> prod_verify(village-qa-auditor 线上 /village/api/health 探活与首屏抽检；失败退回 deploy 触发自动回滚)。",
+  "recommended_domain": "pixel-village",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "target_workbench": "pixel-village",
+    "qa_gate_cmd": "python3 scripts/qa_gate.py",
+    "max_returns_per_edge": 3,
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/external-worker/escalate",
+    "assistance_sla_hours": 4,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["release_commit_sha", "deploy_frontend", "deploy_backend"],
+    "properties": {
+      "release_commit_sha": { "type": "string", "minLength": 7 },
+      "deploy_frontend": { "type": "boolean" },
+      "deploy_backend": { "type": "boolean" },
+      "release_notes": { "type": "string" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "preflight",
+      "display_name": "1. 上线前主干门禁预检（只读）",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "在 main 精确 release_commit_sha 上运行 python3 scripts/qa_gate.py，确认全绿且无未合流脏状态后放行发布。",
+      "primary_advance_transition_key": "preflight_pass",
+      "metadata": { "role_slot": "qa_auditor", "preferred_agent": "village-qa-auditor" }
+    },
+    {
+      "node_key": "deploy",
+      "display_name": "2. 备份 SQLite 并执行前后端发布（或异常回滚）",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "先做 SQLite 热备并记录备份路径；按需执行 deploy_web.sh --village-only 与 deploy/setup_prod_api.sh；若由 prod_verify 退回，先立即回滚至上一稳定版本再定位根因。",
+      "primary_advance_transition_key": "deploy_done",
+      "metadata": {
+        "role_slot": "release_ops",
+        "preferred_agent": "village-release-ops",
+        "sod_must_differ_from": "preflight"
+      }
+    },
+    {
+      "node_key": "prod_verify",
+      "display_name": "3. 线上 /village/api/health 探活与验收（只读）",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "独立验证线上 games.mayf3.com/village/ 与 /village/api/health 返回 ok:true 且前端资源正常加载；异常则立即 RETURN 退回 deploy 触发回滚。",
+      "primary_advance_transition_key": "prod_verified",
+      "metadata": {
+        "role_slot": "qa_auditor",
+        "preferred_agent": "village-qa-auditor",
+        "sod_must_differ_from": "deploy"
+      }
+    },
+    {
+      "node_key": "released",
+      "display_name": "线上发布与探活验收通过",
+      "order_index": 3,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    },
+    {
+      "node_key": "aborted_preflight",
+      "display_name": "预检未通过终止本次发布",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "aborted" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "preflight_pass",
+      "display_name": "预检全绿放行发布",
+      "source_node_key": "preflight",
+      "target_node_key": "deploy",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verdict", "verified_commit_sha", "qa_gate_exit_code"],
+        "properties": {
+          "verdict": { "type": "string", "const": "PASS" },
+          "verified_commit_sha": { "type": "string", "minLength": 7 },
+          "qa_gate_exit_code": { "type": "integer", "const": 0 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "preflight_abort",
+      "display_name": "预检失败终止本次上线",
+      "source_node_key": "preflight",
+      "target_node_key": "aborted_preflight",
+      "transition_effect": "TERMINATE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "evidence"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 2 },
+          "evidence": { "type": "string", "minLength": 4 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "deploy_done",
+      "display_name": "备份与发布完成进入线上探活",
+      "source_node_key": "deploy",
+      "target_node_key": "prod_verify",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["deployed_commit_sha", "sqlite_backup_path"],
+        "properties": {
+          "deployed_commit_sha": { "type": "string", "minLength": 7 },
+          "sqlite_backup_path": { "type": "string", "minLength": 2 },
+          "rollback_performed": { "type": "boolean" }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "prod_verified",
+      "display_name": "线上探活通过发布完成",
+      "source_node_key": "prod_verify",
+      "target_node_key": "released",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verdict", "health_status_code", "verified_commit_sha"],
+        "properties": {
+          "verdict": { "type": "string", "const": "PASS" },
+          "health_status_code": { "type": "integer", "const": 200 },
+          "verified_commit_sha": { "type": "string", "minLength": 7 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "prod_verify_reject_rollback",
+      "display_name": "线上探活异常退回触发回滚（连续 3 次自动熔断）",
+      "source_node_key": "prod_verify",
+      "target_node_key": "deploy",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "evidence"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": { "type": "array", "items": { "type": "string" } },
+          "evidence": { "type": "string", "minLength": 4 }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

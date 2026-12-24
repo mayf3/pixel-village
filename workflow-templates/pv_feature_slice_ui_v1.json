@@ -1,0 +1,194 @@
+{
+  "definition_key": "pv_feature_slice_ui_v1",
+  "display_name": "Pixel Village 引擎与前端 UI 切片迭代流 v1",
+  "description": "Pixel Village 串行受治理前端/引擎迭代流：village-producer 切片定范围 -> village-engine-ui 独立 worktree 实现 index.html 改动 -> village-qa-auditor 只读跑 scripts/qa_gate.py 与双端视口视觉审计（不通过退回 implement，连续 3 次退回自动触发 RETURN_POLICY_EXHAUSTED 挂起人工介入）-> village-release-ops 执行 git merge --ff-only。",
+  "recommended_domain": "pixel-village",
+  "semantic_model_version": 3,
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12",
+  "validator_version": "2020-12",
+  "metadata": {
+    "target_workbench": "pixel-village",
+    "qa_gate_cmd": "python3 scripts/qa_gate.py",
+    "max_returns_per_edge": 3,
+    "human_cockpit_port": 18765,
+    "human_cockpit_path": "/api/external-worker/escalate",
+    "assistance_sla_hours": 12,
+    "sod_enforced": true
+  },
+  "context_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["slice_id", "title", "acceptance_criteria", "forbidden_scope"],
+    "properties": {
+      "slice_id": { "type": "string", "minLength": 2 },
+      "title": { "type": "string", "minLength": 2 },
+      "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+      "forbidden_scope": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+      "worktree_branch": { "type": "string" }
+    }
+  },
+  "nodes": [
+    {
+      "node_key": "scope",
+      "display_name": "1. 切片范围与验收标准冻结",
+      "order_index": 0,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "核对 Backlog 切片，明确仅改动 index.html 的最小范围、验收标准与禁止改动范围，分配独立 git worktree 分支。",
+      "primary_advance_transition_key": "scope_ready",
+      "metadata": { "role_slot": "producer", "preferred_agent": "village-producer" }
+    },
+    {
+      "node_key": "implement",
+      "display_name": "2. 引擎与 UI 实现（独立 worktree）",
+      "order_index": 1,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "仅在独立 git worktree 内修改 index.html，严禁触碰 server.py、assets/ 或 forbidden_scope；提交 commit SHA 与改动摘要。",
+      "primary_advance_transition_key": "submit_for_qa",
+      "metadata": { "role_slot": "engine_ui", "preferred_agent": "village-engine-ui" }
+    },
+    {
+      "node_key": "qa_gate",
+      "display_name": "3. 独立 QA 门禁与双端视觉审计（只读）",
+      "order_index": 2,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "只读权限，绝不修改业务代码。在候选 worktree 运行 python3 scripts/qa_gate.py（必要时加 --screenshots）并核对 diff 是否越界。通过签 PASS；失败退回 implement 并附命令输出/截图/行号。连续退回 3 次触发引擎原生熔断。",
+      "primary_advance_transition_key": "qa_pass",
+      "metadata": {
+        "role_slot": "qa_auditor",
+        "preferred_agent": "village-qa-auditor",
+        "sod_must_differ_from": "implement"
+      }
+    },
+    {
+      "node_key": "merge_ff",
+      "display_name": "4. 快进合流（git merge --ff-only）",
+      "order_index": 3,
+      "node_type": "TASK",
+      "assignee_ref_type": "DOMAIN_OWNER",
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": "核对 QA PASS 对应的精确 commit SHA 后执行 git merge --ff-only 并清理临时 worktree，提交合流回执。",
+      "primary_advance_transition_key": "merged_to_main",
+      "metadata": {
+        "role_slot": "release_ops",
+        "preferred_agent": "village-release-ops",
+        "sod_must_differ_from": "implement"
+      }
+    },
+    {
+      "node_key": "completed",
+      "display_name": "切片已通过 QA 并合入主干",
+      "order_index": 4,
+      "node_type": "TERMINAL",
+      "assignee_ref_type": null,
+      "fixed_principal_id": null,
+      "assignee_input_key": null,
+      "instructions": null,
+      "primary_advance_transition_key": null,
+      "metadata": { "outcome": "success" }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_key": "scope_ready",
+      "display_name": "范围确认派发实现",
+      "source_node_key": "scope",
+      "target_node_key": "implement",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["worktree_branch", "allowed_files", "acceptance_checklist"],
+        "properties": {
+          "worktree_branch": { "type": "string", "minLength": 3 },
+          "allowed_files": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "acceptance_checklist": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "submit_for_qa",
+      "display_name": "提交候选提交与改动清单给 QA",
+      "source_node_key": "implement",
+      "target_node_key": "qa_gate",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["commit_sha", "changed_files", "change_summary"],
+        "properties": {
+          "commit_sha": { "type": "string", "minLength": 7 },
+          "changed_files": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "change_summary": { "type": "string", "minLength": 4 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_pass",
+      "display_name": "QA 门禁全绿签出 PASS",
+      "source_node_key": "qa_gate",
+      "target_node_key": "merge_ff",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verdict", "tested_commit_sha", "qa_gate_exit_code"],
+        "properties": {
+          "verdict": { "type": "string", "const": "PASS" },
+          "tested_commit_sha": { "type": "string", "minLength": 7 },
+          "qa_gate_exit_code": { "type": "integer", "const": 0 },
+          "screenshot_paths": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "qa_reject_return",
+      "display_name": "QA 驳回退回实现修复（连续 3 次自动熔断）",
+      "source_node_key": "qa_gate",
+      "target_node_key": "implement",
+      "transition_effect": "RETURN",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "evidence"],
+        "properties": {
+          "rootCauseNodeVisitId": { "type": "string" },
+          "reasonCode": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 },
+          "relatedSubmissionIds": { "type": "array", "items": { "type": "string" } },
+          "evidence": { "type": "string", "minLength": 4 }
+        }
+      },
+      "metadata": {}
+    },
+    {
+      "transition_key": "merged_to_main",
+      "display_name": "快进合流主干完成",
+      "source_node_key": "merge_ff",
+      "target_node_key": "completed",
+      "transition_effect": "ADVANCE",
+      "submission_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["merged_commit_sha", "merge_mode"],
+        "properties": {
+          "merged_commit_sha": { "type": "string", "minLength": 7 },
+          "merge_mode": { "type": "string", "const": "ff-only" }
+        }
+      },
+      "metadata": {}
+    }
+  ]
+}

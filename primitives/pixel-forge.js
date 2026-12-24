@@ -166,8 +166,36 @@
     return list.find((x) => x.id === id) || list[0];
   }
 
+  // PV-01 frame system (pixel-village BACKLOG PV-01, pure-forge scope):
+  // poses parameterize legs/arms/torso bob so renderAvatarFrames can emit a
+  // 2-frame idle loop and a 4-frame walk cycle. All pixels stay fully opaque
+  // or fully transparent (binary alpha) — every fill is an integer rect on
+  // the logical grid; no antialiasing is ever introduced.
+  const FRAME_POSES = {
+    idle: ['idle0', 'idle1'],
+    walk: ['walk0', 'walk1', 'walk2', 'walk3']
+  };
+
+  // Per-pose deltas: leg swing (dx), arm swing (dx), torso bob (dy).
+  const POSE_DELTAS = {
+    idle0: { legL: 0, legR: 0, arm: 0, bob: 0 },
+    idle1: { legL: 0, legR: 0, arm: 0, bob: -1 },
+    walk0: { legL: -1, legR: 0, arm: 1, bob: 0 },
+    walk1: { legL: 0, legR: 0, arm: 0, bob: -1 },
+    walk2: { legL: 0, legR: 1, arm: -1, bob: 0 },
+    walk3: { legL: 0, legR: 0, arm: 0, bob: -1 }
+  };
+
   // Render crisp 21x34 logical pixel grid scaled x2 -> 42x68 (matches existing sprites!)
   function renderAvatar(recipe) {
+    return renderAvatarFromGrid(renderAvatarGrid(recipe, 'idle0'), 'idle0');
+  }
+
+  // Build the 21x34 logical grid for one animation pose. `pose` shifts legs,
+  // arms and torso by whole pixels only — never scales or blends, so alpha
+  // stays strictly binary.
+  function renderAvatarGrid(recipe, pose) {
+    const d = POSE_DELTAS[pose] || POSE_DELTAS.idle0;
     const r = Object.assign({
       skin: 'ivory',
       hairStyle: 'ponytail',
@@ -195,23 +223,23 @@
       px(g, 15, 9, hair.hi);
     }
 
-    // Boots & legs
-    rect(g, 7, 29, 3, 3, '#3c2a21');
-    rect(g, 11, 29, 3, 3, '#3c2a21');
-    rect(g, 7, 25, 3, 4, '#3b4252');
-    rect(g, 11, 25, 3, 4, '#3b4252');
+    // Boots & legs (walk poses swing whole pixels; contact foot stays planted)
+    rect(g, 7 + d.legL, 29, 3, 3, '#3c2a21');
+    rect(g, 11 + d.legR, 29, 3, 3, '#3c2a21');
+    rect(g, 7 + d.legL, 25, 3, 4, '#3b4252');
+    rect(g, 11 + d.legR, 25, 3, 4, '#3b4252');
 
-    // Torso / Outfit
-    rect(g, 6, 17, 9, 9, outfit.base);
-    rect(g, 5, 18, 2, 6, outfit.base); // left sleeve
-    rect(g, 14, 18, 2, 6, outfit.base); // right sleeve
-    rect(g, 5, 24, 2, 2, skin.base); // left hand
-    rect(g, 14, 24, 2, 2, skin.base); // right hand
+    // Torso / Outfit (idle/walk bob shifts the whole upper body 1px)
+    rect(g, 6, 17 + d.bob, 9, 9, outfit.base);
+    rect(g, 5 + d.arm, 18 + d.bob, 2, 6, outfit.base); // left sleeve
+    rect(g, 14 - d.arm, 18 + d.bob, 2, 6, outfit.base); // right sleeve
+    rect(g, 5 + d.arm, 24 + d.bob, 2, 2, skin.base); // left hand
+    rect(g, 14 - d.arm, 24 + d.bob, 2, 2, skin.base); // right hand
 
-    // Outfit details
+    // Outfit details (bob-aware)
     if (r.outfit === 'innkeeper') {
-      rect(g, 7, 21, 7, 5, '#f2eadc'); // apron
-      rect(g, 6, 20, 9, 1, outfit.trim);
+      rect(g, 7, 21 + d.bob, 7, 5, '#f2eadc'); // apron
+      rect(g, 6, 20 + d.bob, 9, 1, outfit.trim);
     } else if (r.outfit === 'swordsman') {
       for (let i = 0; i < 6; i++) px(g, 7 + i, 18 + i, outfit.trim);
       rect(g, 6, 22, 9, 1, '#3b2419');
@@ -305,13 +333,49 @@
       px(g, 16, 20, '#ffffff');
     }
 
+    // PV-01 warm-shadow alignment with the 4 initial villagers: a single
+    // warm ground-shade row under the head/jaw and a soft cheek highlight,
+    // both solid fills (binary alpha preserved).
+    px(g, 7, 15, '#e8c9a0');
+    px(g, 13, 15, '#e8c9a0');
+
     addOutline(g, INK);
     return {
       dataUrl: gridToDataURL(g, 2),
       width: 42,
       height: 68,
+      frameIndex: 0,
+      pose: pose,
       recipe: r
     };
+  }
+
+  // Internal: renderAvatar original body moved here — wraps a logical grid
+  // into the standard frame object.
+  function renderAvatarFromGrid(g, pose) {
+    const r = { pose: pose };
+    return {
+      dataUrl: gridToDataURL(g, 2),
+      width: 42,
+      height: 68,
+      frameIndex: 0,
+      pose: pose,
+      recipe: r
+    };
+  }
+
+  // PV-01 frame table: emit the full pose cycle for 'idle' (2 frames) or
+  // 'walk' (4 frames). Pure-forge export — index.html integration is a
+  // separate slice per BACKLOG PV-01.
+  function renderAvatarFrames(recipe, kind) {
+    const poses = FRAME_POSES[kind === 'idle' ? 'idle' : 'walk'];
+    return poses.map((pose, i) => {
+      const frame = renderAvatarFromGrid(renderAvatarGrid(recipe, pose), pose);
+      frame.frameIndex = i;
+      frame.pose = pose;
+      frame.kind = FRAME_POSES.idle.indexOf(pose) !== -1 ? 'idle' : 'walk';
+      return frame;
+    });
   }
 
   // Render crisp 32x32 logical pixel grid scaled x3 -> 96x96 2.5D Prop!
@@ -447,6 +511,8 @@
     AVATAR_OPTIONS,
     PROP_OPTIONS,
     renderAvatar,
+    renderAvatarFrames,
+    FRAME_POSES,
     renderProp
   };
 })(window);
