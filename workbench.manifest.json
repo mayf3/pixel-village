@@ -41,5 +41,12 @@
     }
   },
   "owner": "agt_cto-agent",
-  "lifecycle": "active"
+  "lifecycle": "active",
+  "controlledProvisioning": {
+    "service": "auth-service",
+    "endpoint": "/api/v1/hr-agent-onboarding/provision",
+    "workflowGate": "hr-agent-onboarding-v1/create_new/provision_core_and_feishu",
+    "credentialStoreMode": "atomic-0600-authsvc",
+    "secretResponsePolicy": "never"
+  }
 }
