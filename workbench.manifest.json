@@ -15,7 +15,10 @@
     "public_exposure": false,
     "transport": "loopback-only"
   },
-  "apis": ["/api/health", "/api/manifest"],
+  "apis": [
+    "/api/health",
+    "/api/manifest"
+  ],
   "skeletonCompliance": "partial",
   "workflowConnected": true,
   "workflow": {
@@ -24,21 +27,67 @@
     "registeredAt": "2026-12-24",
     "registrationChannel": "hr-workflow-definition-creation-v1 v2 (e1c36cb6) official flow, owner decision card 18765-20261224-card4",
     "definitions": {
-      "pv_forge_polish_v1": {"definitionId": "bbbb7492-7c14-4846-a90f-ada02344b22e", "definitionVersionId": "a8257f8e-9f89-4539-84ee-c9eaf9a3bada"},
-      "pv_feature_slice_ui_v1": {"definitionId": "0d5ae9b6-2efb-47a0-ba70-23a94b978602", "definitionVersionId": "d2015971-fd8f-4da6-a560-2b1dc08f83d8"},
-      "pv_feature_slice_backend_v1": {"definitionId": "7af61a68-8c9c-4e98-84cb-8a4c6a0f960b", "definitionVersionId": "d7825291-d627-40c0-86e0-949c7d6a47e6"},
-      "pv_art_map_pipeline_v1": {"definitionId": "97031df0-6a05-41e0-8ba7-76246169041d", "definitionVersionId": "b37af996-0784-472d-9f96-6f08c91aec9d"},
-      "pv_release_deploy_v1": {"definitionId": "71dac478-0b75-40e2-8d43-8961d868fcd8", "definitionVersionId": "a448d339-f6da-4a22-b623-0765e8b374c8"}
+      "pv_forge_polish_v1": {
+        "definitionId": "bbbb7492-7c14-4846-a90f-ada02344b22e",
+        "definitionVersionId": "a8257f8e-9f89-4539-84ee-c9eaf9a3bada"
+      },
+      "pv_feature_slice_ui_v1": {
+        "definitionId": "0d5ae9b6-2efb-47a0-ba70-23a94b978602",
+        "definitionVersionId": "d2015971-fd8f-4da6-a560-2b1dc08f83d8"
+      },
+      "pv_feature_slice_backend_v1": {
+        "definitionId": "7af61a68-8c9c-4e98-84cb-8a4c6a0f960b",
+        "definitionVersionId": "d7825291-d627-40c0-86e0-949c7d6a47e6"
+      },
+      "pv_art_map_pipeline_v1": {
+        "definitionId": "97031df0-6a05-41e0-8ba7-76246169041d",
+        "definitionVersionId": "b37af996-0784-472d-9f96-6f08c91aec9d"
+      },
+      "pv_release_deploy_v1": {
+        "definitionId": "71dac478-0b75-40e2-8d43-8961d868fcd8",
+        "definitionVersionId": "a448d339-f6da-4a22-b623-0765e8b374c8"
+      }
     },
     "roles": {
-      "village-producer": {"mode": "reuse", "targetAgent": "agt_game-producer-agent", "upgradeInstance": "d2bbe638-4317-4c8b-8a7a-19e33137b5ea"},
-      "village-engine-ui": {"mode": "reuse", "targetAgent": "agt_game-dev-agent", "upgradeInstance": "23f611b1-13cc-436c-bedf-51150b29c4ea"},
-      "village-systems-backend": {"mode": "reuse", "targetAgent": "agt_agent-dev-engineer", "upgradeInstance": "6a3aa583-50d1-42af-8ef8-03157d25bd6c"},
-      "village-qa-auditor": {"mode": "reuse", "targetAgent": "agt_qa-reviewer", "upgradeInstance": "eae588e0-cc88-40a7-800b-598a78ebf8fb"},
-      "village-release-ops": {"mode": "reuse", "targetAgent": "agt_itops-agent", "upgradeInstance": "be4eaa28-4d44-47b6-a99c-47a0b403a470"},
-      "village-art-asset": {"mode": "create_new", "onboardingInstance": "d133ea89-a88e-46b6-82a0-88c0741fd69b", "status": "provisioning"},
-      "village-char-forge": {"mode": "create_new", "onboardingInstance": "be7fd91e-800b-486a-a296-c7a28f8b73ab", "status": "provisioning"}
-    }
+      "village-producer": {
+        "mode": "reuse",
+        "targetAgent": "agt_game-producer-agent",
+        "upgradeInstance": "d2bbe638-4317-4c8b-8a7a-19e33137b5ea"
+      },
+      "village-engine-ui": {
+        "mode": "reuse",
+        "targetAgent": "agt_game-dev-agent",
+        "upgradeInstance": "23f611b1-13cc-436c-bedf-51150b29c4ea"
+      },
+      "village-systems-backend": {
+        "mode": "reuse",
+        "targetAgent": "agt_agent-dev-engineer",
+        "upgradeInstance": "6a3aa583-50d1-42af-8ef8-03157d25bd6c"
+      },
+      "village-qa-auditor": {
+        "mode": "reuse",
+        "targetAgent": "agt_qa-reviewer",
+        "upgradeInstance": "eae588e0-cc88-40a7-800b-598a78ebf8fb"
+      },
+      "village-release-ops": {
+        "mode": "reuse",
+        "targetAgent": "agt_itops-agent",
+        "upgradeInstance": "be4eaa28-4d44-47b6-a99c-47a0b403a470"
+      },
+      "village-art-asset": {
+        "mode": "create_new",
+        "onboardingInstance": "d133ea89-a88e-46b6-82a0-88c0741fd69b",
+        "status": "onboarded",
+        "principal_id": "05601049-f128-460c-b59b-de9590b926dc"
+      },
+      "village-char-forge": {
+        "mode": "create_new",
+        "onboardingInstance": "be7fd91e-800b-486a-a296-c7a28f8b73ab",
+        "status": "onboarded",
+        "principal_id": "f49e85a7-9b56-4894-bd76-ea3d7102ef03"
+      }
+    },
+    "onboardedAt": "2026-12-25"
   },
   "owner": "agt_cto-agent",
   "lifecycle": "active",
